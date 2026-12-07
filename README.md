@@ -11,7 +11,13 @@
 
 **[ Download the ready-to-install zip ](https://github.com/anonbreak/MAHI-KIT/releases/latest)** · **[ Discord — full version and support ](https://discord.gg/an0nymous)** · **[ Telegram ](https://t.me/an0nymouse)**
 
+### ▶ Watch the guide before you install
+
+[![MAHI-KIT install and activation guide on YouTube](https://img.youtube.com/vi/hsg_XBuEh34/maxresdefault.jpg)](https://www.youtube.com/watch?v=hsg_XBuEh34)
+
 </div>
+
+https://www.youtube.com/watch?v=hsg_XBuEh34
 
 ---
 
