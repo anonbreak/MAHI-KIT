@@ -9,7 +9,7 @@
 [![Discord](https://img.shields.io/badge/Discord-join%20the%20server-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/an0nymous)
 [![Telegram](https://img.shields.io/badge/Telegram-channel-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/an0nymouse)
 
-**[ Download the ready-to-install zip ](../../releases/latest)** · **[ Discord — full version and support ](https://discord.gg/an0nymous)** · **[ Telegram ](https://t.me/an0nymouse)**
+**[ Download the ready-to-install zip ](https://github.com/anonbreak/MAHI-KIT/releases/latest)** · **[ Discord — full version and support ](https://discord.gg/an0nymous)** · **[ Telegram ](https://t.me/an0nymouse)**
 
 </div>
 
@@ -58,18 +58,18 @@ Unzip, run one file, type `/active` — the bench answers.
 ## Requirements
 
 - **OpenCode v2.4 or newer**
-- **Node.js** (plugin transpile and server builds)
-- **Python 3.11+** (MCP pack, doctor and config emitter)
+- **Node.js** (plugin transpile and server builds) — installed automatically if missing
+- **Python 3.11+** (MCP pack, doctor and config emitter) — installed automatically if missing
 - **Internet on the first run** — npm and pip fetch the server dependencies
 - **No admin rights.** Everything lands in `~/.config/opencode` plus one backup directory beside it
 
 ## Download
 
-Grab **MAHI-KIT.zip** from the **[latest release](../../releases/latest)** (also mirrored in
-[`dist/`](./dist/)). SHA-256 is beside the archive in `MAHI-KIT.zip.sha256`.
+Grab **MAHI-KIT.zip** from the **[latest release](https://github.com/anonbreak/MAHI-KIT/releases/latest)**.
+SHA-256 is beside the archive as `MAHI-KIT.zip.sha256`.
 
 ```bash
-git clone https://github.com/<your-account>/MAHI-KIT.git   # or just download the zip
+git clone https://github.com/anonbreak/MAHI-KIT.git   # or just download the zip
 ```
 
 ## Install on Windows 10 / 11
@@ -225,7 +225,7 @@ from source — lean builds only skip trigger-heavy playbooks inside the shipped
 | Windows SmartScreen blocks `install.bat` | **More info → Run anyway.** The scripts are signed with the self-signed `CN=MAHI-KIT` cert from `trust.bat`; a fresh signature has no vendor reputation yet |
 | `verify: FAIL (n)` on skills | re-run `install.bat` / `bash install.sh` — the corpus counts against a 1,200 floor |
 | `opencode: command not found` | install OpenCode v2.4+ first, then re-run install |
-| python / node missing | verify warns and skips those sections; install them and re-run |
+| python / node missing | the installer detects it and installs the runtime first (winget or the vendor MSI on Windows, `brew` / `apt` / `dnf` / `pacman` / `zypper` on macOS and Linux), then continues. If the install still fails, verify warns and skips those sections — install the runtime and re-run |
 | MCP server `blocked` | not a defect — the note names the fix (missing binary or host app not running, e.g. ghidra on 8080) |
 | slow first install | expected — npm and pip fetch the server dependencies; retries are built in |
 

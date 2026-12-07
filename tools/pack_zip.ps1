@@ -8,10 +8,11 @@
 #     uninstall.bat        windows uninstall
 #     uninstall.sh         posix uninstall
 #
-# Excluded: .git, .venv (bakes absolute paths), __pycache__, .cache, .runs, *.log,
-# *.pyc, and every node_modules tree. Built dist/ and build/ are KEPT so the servers
-# run before anything is reinstalled. lib\bootstrap.ps1 (called from install.ps1) runs
-# tools/mcp_pack.py prepare, which does npm ci + tsc and restores all three trees.
+# Excluded: .git, .venv (bakes absolute paths), __pycache__, .cache, .runs, dist (the previous
+# archive, which would nest itself inside this one), *.log, *.pyc, and every node_modules tree.
+# Built build/ trees are KEPT so the servers run before anything is reinstalled. lib\bootstrap.ps1
+# (called from install.ps1) runs tools/mcp_pack.py prepare, which does npm ci + tsc and restores
+# all three trees.
 #
 #   powershell -File tools\pack_zip.ps1            full build (everything in one zip)
 #   powershell -File tools\pack_zip.ps1 -Split     two-archive build
@@ -63,7 +64,7 @@ if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -For
 New-Item -ItemType Directory -Force -Path $stage | Out-Null
 
 Write-Host "staging $kit"
-robocopy $kit $stage /E /XD .git .venv __pycache__ .cache .runs node_modules /XF *.log *.pyc /NFL /NDL /NJH /NJS /NP | Out-Null
+robocopy $kit $stage /E /XD .git .venv __pycache__ .cache .runs dist node_modules /XF *.log *.pyc /NFL /NDL /NJH /NJS /NP | Out-Null
 if ($LASTEXITCODE -gt 7) { throw "robocopy failed: $LASTEXITCODE" }
 
 $files = (Get-ChildItem -LiteralPath $stage -Recurse -File -Force | Measure-Object).Count

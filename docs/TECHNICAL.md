@@ -28,7 +28,7 @@ bash mahi-packed-files/uninstall.sh
 
 `lib\mahi-common.sh` mirrors `mahi-common.ps1` function for function. The home is `$MAHI_OPENCODE_HOME` if set, else `${XDG_CONFIG_HOME:-$HOME/.config}/opencode`. Backups go to `<home>/.mahi-backup/<stamp>/`. The scripts are bash 3.2 clean — no associative arrays, no `realpath`, no GNU-only `date` flags — so stock macOS works. Run them as `bash <file>` rather than `./<file>`: the zip does not carry unix mode bits. Every `.sh` here is committed LF-only.
 
-`install.ps1` does seven things, in order:
+`install.ps1` does eight things, in order:
 
 1. Reads any previous `.mahi-forge\installed.json` and carries its backup stamps forward,
    so a re-install over a kit that was never uninstalled still cleans up later.
@@ -40,10 +40,18 @@ bash mahi-packed-files/uninstall.sh
    `forge\mcp-skills`) into `<home>\skills\<skill>\SKILL.md` — 1418 skills, duplicate names
    skipped first-wins.
 5. Anything it replaces is moved, not deleted, into `<home>\.mahi-backup\<stamp>\<relpath>`.
-6. Runs `lib\bootstrap.ps1`, writes `mcp.mahi.json` beside `opencode.json` — a fragment,
+6. Runs `lib\ensure-runtimes.ps1` before anything that needs an interpreter. It probes python
+   (≥3.11, by executing it — a Windows Store alias answers `Get-Command` then dies) and node
+   (`node -v` matching `^v\d+`). A missing runtime is installed on the spot: `winget install
+   Python.Python.3.12` / `OpenJS.NodeJS.LTS` silent, with the vendor `python-3.12.10-amd64.exe
+   /quiet PrependPath=1` and `node-v22.14.0-x64.msi /qn` as fallback, then the process `PATH` is
+   patched from the machine value. The step warns and never fails the install — a runtime that
+   still cannot be obtained just skips the sections that need it. `lib\ensure-runtimes.sh` mirrors
+   it with `brew` → `apt-get` → `dnf` → `pacman` → `zypper`, using `sudo` only when not root.
+7. Runs `lib\bootstrap.ps1`, writes `mcp.mahi.json` beside `opencode.json` — a fragment,
    never a merge — and writes the state record `.mahi-forge\installed.json` (kit path,
    stamp, backup root, backup chain, installed paths).
-7. Chains into `lib\verify.ps1` and propagates its exit code.
+8. Chains into `lib\verify.ps1` and propagates its exit code.
 
 `uninstall.ps1` reads that state record, removes the seven installed paths, prunes any parent it emptied, restores every backup entry, walks the whole stamp chain and deletes the `.mahi-backup` tree, and drops the state dir. A second run after a clean uninstall leaves zero files behind — verified.
 

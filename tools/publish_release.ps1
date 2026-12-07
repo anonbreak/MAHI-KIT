@@ -1,17 +1,17 @@
 # tools/publish_release.ps1 - one shot GitHub publication for MAHI-KIT.
 #
 # Creates (or updates) the public repository, pushes the full source tree, sets the SEO
-# metadata (description, homepage, topics) and cuts a release carrying dist\MAHI-KIT.zip.
+# metadata (description, homepage, topics) and cuts a release carrying the built MAHI-KIT.zip.
 #
 # Usage:
 #   $env:GITHUB_TOKEN = '<token with repo scope>'    # or GH_TOKEN
 #   powershell -NoProfile -ExecutionPolicy Unrestricted -File tools\publish_release.ps1
 #
-# Optional: -RepoName MAHI-KIT -Tag v1.0.0 -Owner <login>
+# Optional: -RepoName MAHI-KIT -Tag v1.0.0 -Owner anonbreak
 param(
     [string]$RepoName = 'MAHI-KIT',
     [string]$Tag      = 'v1.0.0',
-    [string]$Owner    = ''
+    [string]$Owner    = 'anonbreak'
 )
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -29,9 +29,9 @@ if (-not $token) {
     Write-Host ''
     Write-Host 'No token. Manual path instead:'
     Write-Host '  1. create a public repo named MAHI-KIT on github.com/new'
-    Write-Host '  2. git remote add origin https://github.com/<you>/MAHI-KIT.git'
+    Write-Host '  2. git remote add origin https://github.com/anonbreak/MAHI-KIT.git'
     Write-Host '  3. git push -u origin main'
-    Write-Host '  4. upload dist\MAHI-KIT.zip as a release asset'
+    Write-Host '  4. upload MAHI-KIT.zip as a release asset'
     exit 0
 }
 
@@ -135,23 +135,38 @@ else {
     Write-Host ('release ' + $Tag + ' already exists')
 }
 
-$zip = Join-Path $root 'dist\MAHI-KIT.zip'
+# pack_zip.ps1 writes the archive one level above the repo; dist\ is the legacy location.
+$zip = Join-Path (Split-Path -Parent $root) 'MAHI-KIT.zip'
+if (-not (Test-Path -LiteralPath $zip)) { $zip = Join-Path $root 'dist\MAHI-KIT.zip' }
 if (Test-Path -LiteralPath $zip) {
     $haveAsset = @($rel.assets) | Where-Object { $_.name -eq 'MAHI-KIT.zip' }
     if ($haveAsset) {
-        Write-Host 'asset MAHI-KIT.zip already on the release'
+        # the API never overwrites an asset, so the fresh build replaces it: delete, then upload.
+        Write-Host ('replacing asset id ' + $haveAsset.id)
+        Invoke-RestMethod -Uri ('https://api.github.com/repos/' + $Owner + '/' + $RepoName + '/releases/assets/' + $haveAsset.id) `
+            -Method Delete -Headers $headers | Out-Null
     }
-    else {
-        $upload = ($rel.upload_url -replace '\{.*\}', '') + '?name=MAHI-KIT.zip'
-        Write-Host 'uploading dist\MAHI-KIT.zip'
-        Invoke-RestMethod -Uri $upload -Method Post `
+    $upload = ($rel.upload_url -replace '\{.*\}', '') + '?name=MAHI-KIT.zip'
+    Write-Host ('uploading ' + $zip)
+    Invoke-RestMethod -Uri $upload -Method Post `
+        -Headers @{ Authorization = 'Bearer ' + $token; 'User-Agent' = 'mahi-kit-publish' } `
+        -ContentType 'application/zip' -InFile $zip | Out-Null
+    $sha = $zip + '.sha256'
+    if (Test-Path -LiteralPath $sha) {
+        $old = @($rel.assets) | Where-Object { $_.name -eq 'MAHI-KIT.zip.sha256' }
+        if ($old) {
+            Invoke-RestMethod -Uri ('https://api.github.com/repos/' + $Owner + '/' + $RepoName + '/releases/assets/' + $old.id) `
+                -Method Delete -Headers $headers | Out-Null
+        }
+        $uploadSha = ($rel.upload_url -replace '\{.*\}', '') + '?name=MAHI-KIT.zip.sha256'
+        Invoke-RestMethod -Uri $uploadSha -Method Post `
             -Headers @{ Authorization = 'Bearer ' + $token; 'User-Agent' = 'mahi-kit-publish' } `
-            -ContentType 'application/zip' -InFile $zip | Out-Null
-        Write-Host 'asset uploaded'
+            -ContentType 'text/plain' -InFile $sha | Out-Null
     }
+    Write-Host 'asset uploaded'
 }
 else {
-    Write-Host 'dist\MAHI-KIT.zip missing - release has no binary asset'
+    Write-Host 'MAHI-KIT.zip missing - run tools\pack_zip.ps1 first, release has no binary asset'
 }
 
 Write-Host ''
