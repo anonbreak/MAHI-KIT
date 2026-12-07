@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "files": [
+    "00-core.md",
+    "10-editorial.md",
+    "20-build.md",
+    "30-mcp.md",
+    "40-surface.md"
+  ]
+}

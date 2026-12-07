@@ -1,0 +1,616 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "path": "servers/ghidra/LICENSE",
+      "source": "ghidra-mcp-laurie/tree/LICENSE",
+      "server": "ghidra",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "bytes": 11357
+    },
+    {
+      "path": "servers/ghidra/README.md",
+      "source": "ghidra-mcp-laurie/tree/README.md",
+      "server": "ghidra",
+      "sha256": "b82f32e9e36d55c9a7b0d7578a650312b5f319551e2d4a0870552e4895e61850",
+      "bytes": 5151
+    },
+    {
+      "path": "servers/ghidra/extension/Module.manifest",
+      "source": "ghidra-mcp-laurie/tree/extension/Module.manifest",
+      "server": "ghidra",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "servers/ghidra/extension/build.gradle",
+      "source": "ghidra-mcp-laurie/tree/extension/build.gradle",
+      "server": "ghidra",
+      "sha256": "b9ed1f29f9f11f42a92ea566741bfdcf0830544bb066ae96627b16458d12a9e6",
+      "bytes": 792
+    },
+    {
+      "path": "servers/ghidra/extension/extension.properties",
+      "source": "ghidra-mcp-laurie/tree/extension/extension.properties",
+      "server": "ghidra",
+      "sha256": "5d1c9de954781079fa0a0355ce172b6e913c4535a0872a66ac4a9be73d234f29",
+      "bytes": 177
+    },
+    {
+      "path": "servers/ghidra/extension/settings.gradle",
+      "source": "ghidra-mcp-laurie/tree/extension/settings.gradle",
+      "server": "ghidra",
+      "sha256": "ae2cee1b74e4a1c3825b9f0935d1751611937f14104ceb596921a792998546e6",
+      "bytes": 31
+    },
+    {
+      "path": "servers/ghidra/extension/src/main/java/com/lauriewired/GhidraMCPPlugin.java",
+      "source": "ghidra-mcp-laurie/tree/extension/src/main/java/com/lauriewired/GhidraMCPPlugin.java",
+      "server": "ghidra",
+      "sha256": "56cc00324245694652d5b1dee2044d59f87c8348fe599be04d352cb0b925f6ad",
+      "bytes": 1973
+    },
+    {
+      "path": "servers/ghidra/extension/src/main/java/com/lauriewired/ghidramcp/core/GhidraAnalysisService.java",
+      "source": "ghidra-mcp-laurie/tree/extension/src/main/java/com/lauriewired/ghidramcp/core/GhidraAnalysisService.java",
+      "server": "ghidra",
+      "sha256": "dc2c3316667919b9171893a0ad1067df559e429c18587ab26da7161baf8899b3",
+      "bytes": 31885
+    },
+    {
+      "path": "servers/ghidra/extension/src/main/java/com/lauriewired/ghidramcp/core/McpException.java",
+      "source": "ghidra-mcp-laurie/tree/extension/src/main/java/com/lauriewired/ghidramcp/core/McpException.java",
+      "server": "ghidra",
+      "sha256": "ea9cad5df9128c4c8757f5dc72a433ab884149ab41eac0830c9e9bf529589848",
+      "bytes": 2162
+    },
+    {
+      "path": "servers/ghidra/extension/src/main/java/com/lauriewired/ghidramcp/core/Model.java",
+      "source": "ghidra-mcp-laurie/tree/extension/src/main/java/com/lauriewired/ghidramcp/core/Model.java",
+      "server": "ghidra",
+      "sha256": "defe162f539e3b76a7831e6551435a38f56b8bd73dcd5e8a7c667d34b21a02df",
+      "bytes": 2496
+    },
+    {
+      "path": "servers/ghidra/extension/src/main/java/com/lauriewired/ghidramcp/core/Page.java",
+      "source": "ghidra-mcp-laurie/tree/extension/src/main/java/com/lauriewired/ghidramcp/core/Page.java",
+      "server": "ghidra",
+      "sha256": "0ac38201879320cf8f8226487c59bbe34be9883cb1845fe4b6e21efb9b42a0e1",
+      "bytes": 1252
+    },
+    {
+      "path": "servers/ghidra/extension/src/main/java/com/lauriewired/ghidramcp/core/ProgramProvider.java",
+      "source": "ghidra-mcp-laurie/tree/extension/src/main/java/com/lauriewired/ghidramcp/core/ProgramProvider.java",
+      "server": "ghidra",
+      "sha256": "895a538cc9c591d7cd4dd7ed7ca3670a99431175d15a155ed33d8ac7cc966207",
+      "bytes": 1219
+    },
+    {
+      "path": "servers/ghidra/extension/src/main/java/com/lauriewired/ghidramcp/gui/GuiProgramProvider.java",
+      "source": "ghidra-mcp-laurie/tree/extension/src/main/java/com/lauriewired/ghidramcp/gui/GuiProgramProvider.java",
+      "server": "ghidra",
+      "sha256": "e415b5ac379c8ab16c98635b628c3e9690c7a0cd7870ee6ce1f99997ebfefc10",
+      "bytes": 2657
+    },
+    {
+      "path": "servers/ghidra/extension/src/main/java/com/lauriewired/ghidramcp/headless/HeadlessBackend.java",
+      "source": "ghidra-mcp-laurie/tree/extension/src/main/java/com/lauriewired/ghidramcp/headless/HeadlessBackend.java",
+      "server": "ghidra",
+      "sha256": "75f956876ce61d91dc421e497f1bd5c7eed98d91cfecb1f34238574351112eec",
+      "bytes": 706
+    },
+    {
+      "path": "servers/ghidra/extension/src/main/java/com/lauriewired/ghidramcp/headless/HeadlessProgramProvider.java",
+      "source": "ghidra-mcp-laurie/tree/extension/src/main/java/com/lauriewired/ghidramcp/headless/HeadlessProgramProvider.java",
+      "server": "ghidra",
+      "sha256": "607d709a9cab5288de33795014c43260ceefbf7173f194f4f8fcdd6e7f284a89",
+      "bytes": 830
+    },
+    {
+      "path": "servers/ghidra/extension/src/main/java/com/lauriewired/ghidramcp/http/BackendHttpServer.java",
+      "source": "ghidra-mcp-laurie/tree/extension/src/main/java/com/lauriewired/ghidramcp/http/BackendHttpServer.java",
+      "server": "ghidra",
+      "sha256": "36a162d69ef7e948cbb14bbc5d617cf66e7235a680ecfe26eaee949d8377a21f",
+      "bytes": 9008
+    },
+    {
+      "path": "servers/ghidra/extension/src/main/java/com/lauriewired/ghidramcp/http/Json.java",
+      "source": "ghidra-mcp-laurie/tree/extension/src/main/java/com/lauriewired/ghidramcp/http/Json.java",
+      "server": "ghidra",
+      "sha256": "4d36be2f2206f1de82754bdcb8a378debdeb9542854ad2e69b7b6aab38c77baa",
+      "bytes": 1077
+    },
+    {
+      "path": "servers/ghidra/extension/src/main/java/com/lauriewired/ghidramcp/http/Request.java",
+      "source": "ghidra-mcp-laurie/tree/extension/src/main/java/com/lauriewired/ghidramcp/http/Request.java",
+      "server": "ghidra",
+      "sha256": "d8b4bbbb2ff77aaadd1decab74cf73a16dc9923b820314c14753bf1cc402c277",
+      "bytes": 2374
+    },
+    {
+      "path": "servers/ghidra/pyproject.toml",
+      "source": "ghidra-mcp-laurie/tree/pyproject.toml",
+      "server": "ghidra",
+      "sha256": "f57db8489f8e8ef5da468261385bb115fe0ff881c4e680aeecd6263bee22cb6c",
+      "bytes": 1074
+    },
+    {
+      "path": "servers/ghidra/src/ghidra_mcp/__init__.py",
+      "source": "ghidra-mcp-laurie/tree/src/ghidra_mcp/__init__.py",
+      "server": "ghidra",
+      "sha256": "fd2fef65e06a29d266e5484bb906085be56dd436c4563003eea5629e920376f9",
+      "bytes": 52
+    },
+    {
+      "path": "servers/ghidra/src/ghidra_mcp/__main__.py",
+      "source": "ghidra-mcp-laurie/tree/src/ghidra_mcp/__main__.py",
+      "server": "ghidra",
+      "sha256": "b1da3511b484474f1f3cb1c6f4790e7002b800a3c6095efba0d60f4859e0c5a6",
+      "bytes": 40
+    },
+    {
+      "path": "servers/ghidra/src/ghidra_mcp/backend.py",
+      "source": "ghidra-mcp-laurie/tree/src/ghidra_mcp/backend.py",
+      "server": "ghidra",
+      "sha256": "7e2e428bfc7fdfd13926c6baf08ad35f60bc64c816d677a2b273305134568669",
+      "bytes": 5170
+    },
+    {
+      "path": "servers/ghidra/src/ghidra_mcp/cli.py",
+      "source": "ghidra-mcp-laurie/tree/src/ghidra_mcp/cli.py",
+      "server": "ghidra",
+      "sha256": "bba3e1cd2d17c0b28238488cb2434c7d53d5b77be668d21a6708970ff62943be",
+      "bytes": 7356
+    },
+    {
+      "path": "servers/ghidra/src/ghidra_mcp/headless.py",
+      "source": "ghidra-mcp-laurie/tree/src/ghidra_mcp/headless.py",
+      "server": "ghidra",
+      "sha256": "c86123440b7c950a99c431e44c8e423d2dd313fa52097048f3f1720cb2400d7a",
+      "bytes": 9931
+    },
+    {
+      "path": "servers/ghidra/src/ghidra_mcp/server.py",
+      "source": "ghidra-mcp-laurie/tree/src/ghidra_mcp/server.py",
+      "server": "ghidra",
+      "sha256": "69b6f06e892190a4ba5cd95b2300b7bf5114bfc4adf55010a2d428253c1d7d59",
+      "bytes": 11111
+    },
+    {
+      "path": "servers/ghidra/uv.lock",
+      "source": "ghidra-mcp-laurie/tree/uv.lock",
+      "server": "ghidra",
+      "sha256": "f80ffe8df8167535f253976a1dfb702a9a7f8836d884084017dd7c04e1444837",
+      "bytes": 255286
+    },
+    {
+      "path": "servers/hacktricks/LICENSE",
+      "source": "hacktricks-mcp/tree/LICENSE",
+      "server": "hacktricks",
+      "sha256": "a2e1bebb49cbff6fd79d8ac0da803b19fa6f20479bdedec34cb6bfd50fcc8a21",
+      "bytes": 1063
+    },
+    {
+      "path": "servers/hacktricks/package-lock.json",
+      "source": "hacktricks-mcp/tree/package-lock.json",
+      "server": "hacktricks",
+      "sha256": "68755a0f2eacea70396b34bcbfb5349f7439fd45f40a5f9595677abf5fc217f5",
+      "bytes": 22262
+    },
+    {
+      "path": "servers/hacktricks/package.json",
+      "source": "hacktricks-mcp/tree/package.json",
+      "server": "hacktricks",
+      "sha256": "461fb5e55ca9caeb5da23c3a0cc7b16942f67bcfadd9e13ab935ec587d181afd",
+      "bytes": 827
+    },
+    {
+      "path": "servers/hacktricks/scripts/postinstall.js",
+      "source": "hacktricks-mcp/tree/scripts/postinstall.js",
+      "server": "hacktricks",
+      "sha256": "f4500fbedefa5dae9cbac70f9917178635d2bd8653de8af92c99c46f4ad4c535",
+      "bytes": 3046
+    },
+    {
+      "path": "servers/hacktricks/src/index.ts",
+      "source": "hacktricks-mcp/tree/src/index.ts",
+      "server": "hacktricks",
+      "sha256": "99e9af88f8f9586687c258323617a52d4882ead7fbab1eda3f27db6138496b57",
+      "bytes": 29736
+    },
+    {
+      "path": "servers/hacktricks/tsconfig.json",
+      "source": "hacktricks-mcp/tree/tsconfig.json",
+      "server": "hacktricks",
+      "sha256": "a6439c8f2587f546cb1373efbd75e612c7a25bef8a6c263dbb9404898f3577d9",
+      "bytes": 378
+    },
+    {
+      "path": "servers/ida/LICENSE",
+      "source": "ida-pro-mcp/tree/LICENSE",
+      "server": "ida",
+      "sha256": "ee7e7d1886c4a567ba3b7a0d88abaaac57e7bfeee4402a24872effa78a2b6b6e",
+      "bytes": 1071
+    },
+    {
+      "path": "servers/ida/README.md",
+      "source": "ida-pro-mcp/tree/README.md",
+      "server": "ida",
+      "sha256": "52ba58c0203be594781db71b595585c15e0352f331d4aef2563602e0b151bf26",
+      "bytes": 20064
+    },
+    {
+      "path": "servers/ida/pyproject.toml",
+      "source": "ida-pro-mcp/tree/pyproject.toml",
+      "server": "ida",
+      "sha256": "2edd4445e0ad1a5727baec9b144ce9fe0a380384db24b13e71329edc428f7ea9",
+      "bytes": 1435
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/__init__.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/__init__.py",
+      "server": "ida",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/__main__.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/__main__.py",
+      "server": "ida",
+      "sha256": "3a019bf9a3c8e05d83252694d48f91f8ea4dfeb65fb348529cc813a3408f834a",
+      "bytes": 124
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/ida_mcp.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/ida_mcp.py",
+      "server": "ida",
+      "sha256": "9b4ad9bb33e8c6da8a5b4386ce60347e734b49f8ab89a8cde71317e4ec6f9faa",
+      "bytes": 11466
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/ida_mcp/__init__.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/ida_mcp/__init__.py",
+      "server": "ida",
+      "sha256": "9508e82e1a619391640fe4b60c33284c277556790d256909134800eb76384fc7",
+      "bytes": 2185
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/ida_mcp/_sigmaker.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/ida_mcp/_sigmaker.py",
+      "server": "ida",
+      "sha256": "7645a4e5c7a09fe4e12e0d1e9248a190e20eadca4ec39f2e473de8983f79e820",
+      "bytes": 56249
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/ida_mcp/api_analysis.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/ida_mcp/api_analysis.py",
+      "server": "ida",
+      "sha256": "dc08795e2cc49f57c34f204c19c5e54871f612d3508ba96d2654d4012cfcef1f",
+      "bytes": 84116
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/ida_mcp/api_composite.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/ida_mcp/api_composite.py",
+      "server": "ida",
+      "sha256": "251b62697925e29e7d9d57697b269173feaa03b5a5736c5b5465db3cc7d53685",
+      "bytes": 20932
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/ida_mcp/api_core.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/ida_mcp/api_core.py",
+      "server": "ida",
+      "sha256": "318fa326fd0166f39b58aa0161b463a5fdb51f129572f823146e1ff70bdddfc8",
+      "bytes": 35494
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/ida_mcp/api_debug.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/ida_mcp/api_debug.py",
+      "server": "ida",
+      "sha256": "a45c9b059d980e1cdf58a709ebc442d37fecf4d476d818d1a35c58bad7773d77",
+      "bytes": 30120
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/ida_mcp/api_memory.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/ida_mcp/api_memory.py",
+      "server": "ida",
+      "sha256": "a2d4e48921e2e7a8d3c4bd621658f645a9c17c7fb34e963e62ae864e452abc93",
+      "bytes": 9583
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/ida_mcp/api_modify.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/ida_mcp/api_modify.py",
+      "server": "ida",
+      "sha256": "5dc9f28c10c6a6961f22f56c2bafe7cd4690b5ad76c9ad8a96bbbec15828dd09",
+      "bytes": 44398
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/ida_mcp/api_python.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/ida_mcp/api_python.py",
+      "server": "ida",
+      "sha256": "6b4da36c36283944660ce369475bfe9ac7451e7b56231b41fc6fbbea3261aae0",
+      "bytes": 9345
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/ida_mcp/api_resources.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/ida_mcp/api_resources.py",
+      "server": "ida",
+      "sha256": "80afb0866e3cec7525c8e489b1edf65231f48c31cb31c551182998ce2ad3dcaf",
+      "bytes": 8439
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/ida_mcp/api_sigmaker.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/ida_mcp/api_sigmaker.py",
+      "server": "ida",
+      "sha256": "0bbc29e2e443961af88281df74aa9f95628bfa6fee58fea8a56888d4582ad1a8",
+      "bytes": 11005
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/ida_mcp/api_stack.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/ida_mcp/api_stack.py",
+      "server": "ida",
+      "sha256": "9e4b5898e875812e4c993597d44f0f6438430f92a8b2299dc5c62630d49ae1bb",
+      "bytes": 5502
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/ida_mcp/api_survey.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/ida_mcp/api_survey.py",
+      "server": "ida",
+      "sha256": "c8047ecbb3956d6683ac99a120b2e150886abf469577d5ade2198f1e3b6b9f5c",
+      "bytes": 12545
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/ida_mcp/api_types.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/ida_mcp/api_types.py",
+      "server": "ida",
+      "sha256": "02cae8c9033b9eb032d1070f43e627bc59c3e12703dcf92a455509b78d40922f",
+      "bytes": 37535
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/ida_mcp/compat.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/ida_mcp/compat.py",
+      "server": "ida",
+      "sha256": "4803780fb8015a557a7aa48faa8caf02a03367a83163de4a95a8c084125992f7",
+      "bytes": 10739
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/ida_mcp/discovery.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/ida_mcp/discovery.py",
+      "server": "ida",
+      "sha256": "4de54631050ba43b04b6753ac8089b65d9765101ab3659bee916e6c6853c1177",
+      "bytes": 8498
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/ida_mcp/framework.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/ida_mcp/framework.py",
+      "server": "ida",
+      "sha256": "518100959115851faad98a48d4e0d918b4439c1c6666671c9da93aa7312414b4",
+      "bytes": 22159
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/ida_mcp/http.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/ida_mcp/http.py",
+      "server": "ida",
+      "sha256": "81230b5d93284cb4909e691dd7008fdb432e699d5d3f1a20f603f885261f495f",
+      "bytes": 14919
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/ida_mcp/mainthread.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/ida_mcp/mainthread.py",
+      "server": "ida",
+      "sha256": "a86f8da210736b84860817cf7775fb51b16e80ef3d59565b370fe04955ff3d1e",
+      "bytes": 4962
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/ida_mcp/profile.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/ida_mcp/profile.py",
+      "server": "ida",
+      "sha256": "c5cee2e8ecb3eae693cc4b716a0393a115b02b576fb672ba71ddc2874cc8c24f",
+      "bytes": 1659
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/ida_mcp/rpc.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/ida_mcp/rpc.py",
+      "server": "ida",
+      "sha256": "7f15839751f5f339b2ffac9a47030aae5330b57a00c9c751231d2330a063956d",
+      "bytes": 6677
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/ida_mcp/sync.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/ida_mcp/sync.py",
+      "server": "ida",
+      "sha256": "5e3cc10b9e97a9910b7a650673da08199a45b7a3c50c287155c69b9bb3a5473e",
+      "bytes": 13285
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/ida_mcp/trace.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/ida_mcp/trace.py",
+      "server": "ida",
+      "sha256": "7dc9b4c05a4e68054cd1da61be36fffdaaeecf390e9be8ab7714ab6b805e96de",
+      "bytes": 9873
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/ida_mcp/utils.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/ida_mcp/utils.py",
+      "server": "ida",
+      "sha256": "62181abab853b2e8e7523c66c98a7ca3683a30b09b874e1c0ea9d160e06912a7",
+      "bytes": 43332
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/ida_mcp/zeromcp/__init__.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/ida_mcp/zeromcp/__init__.py",
+      "server": "ida",
+      "sha256": "3a88aefea4667edb562944b04f199eb70759b9b9756c14212a65105e2ea06a1a",
+      "bytes": 471
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/ida_mcp/zeromcp/jsonrpc.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/ida_mcp/zeromcp/jsonrpc.py",
+      "server": "ida",
+      "sha256": "a4c9390bccdcbb0cae2606ebf723d56bc52859f132e104d56b8a63647857f722",
+      "bytes": 14931
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/ida_mcp/zeromcp/mcp.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/ida_mcp/zeromcp/mcp.py",
+      "server": "ida",
+      "sha256": "2003e53c25f4c189ec1cb41e894a12263a318c4568c163971fce0fe6577834a3",
+      "bytes": 54147
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/idalib_server.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/idalib_server.py",
+      "server": "ida",
+      "sha256": "f3ca7f465d42c2a5c18352954d1314cbe40248595e69c7fedf7e644d9b414de3",
+      "bytes": 11186
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/idalib_session_manager.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/idalib_session_manager.py",
+      "server": "ida",
+      "sha256": "9dcbe10197d4984b9566e239f9c5ec8cbd87f4ca87684dd85c1252ebd89de69f",
+      "bytes": 7226
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/idalib_supervisor.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/idalib_supervisor.py",
+      "server": "ida",
+      "sha256": "254bd0510673db52a5475aaf2393f42e6e47f1ab112e043f4cbf14eacb7808a0",
+      "bytes": 60057
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/installer.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/installer.py",
+      "server": "ida",
+      "sha256": "a7a5ebbe4275a78f079d693be497aa1d692d49483e20527365499073b7d1c84b",
+      "bytes": 22236
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/installer_data.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/installer_data.py",
+      "server": "ida",
+      "sha256": "32cb4a71bde8d3ff0cd3f1d3e74caf1fac089dbfd1d9769e1aede092af3c275a",
+      "bytes": 17405
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/installer_tui.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/installer_tui.py",
+      "server": "ida",
+      "sha256": "e1a60f781e430cf45685ff3453897d09aa60264ffd7bab55378b7d83b42e8dbf",
+      "bytes": 5441
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/server.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/server.py",
+      "server": "ida",
+      "sha256": "9b1e5b7711a0015d15ba825c656bef9b118586e7c58be80beaf057165468001b",
+      "bytes": 11693
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/test.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/test.py",
+      "server": "ida",
+      "sha256": "3546a04cb88ba59c232ca76ca81e9cac6d3f60b48960ef5fd6d17a78d0d2e17f",
+      "bytes": 6478
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/trace_dump.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/trace_dump.py",
+      "server": "ida",
+      "sha256": "7dcc9081d1a2a11a8ca6475fc5983a1fb73fc7c019ac3aee3b41c9b83f505796",
+      "bytes": 1508
+    },
+    {
+      "path": "servers/ida/src/ida_pro_mcp/worker_lifecycle.py",
+      "source": "ida-pro-mcp/tree/src/ida_pro_mcp/worker_lifecycle.py",
+      "server": "ida",
+      "sha256": "90a7a17fddb99a874b6fc37db3ac88b653d84d02a54c9c36fc274a0205290318",
+      "bytes": 3879
+    },
+    {
+      "path": "servers/ida/uv.lock",
+      "source": "ida-pro-mcp/tree/uv.lock",
+      "server": "ida",
+      "sha256": "f55d026d31e51c0ae8dbd0e0e4f955cb2d4fccedfdc72ff147838609923f6a71",
+      "bytes": 158135
+    },
+    {
+      "path": "servers/pentesting-cyber-mcp/LICENSE",
+      "source": "pentesting-cyber-mcp/tree/LICENSE",
+      "server": "shared",
+      "sha256": "67cd0e15308e6601dee0e0b10fdfd6301b6259bf8960ea004c612cb61e705ea4",
+      "bytes": 1082
+    },
+    {
+      "path": "servers/pentesting-cyber-mcp/servers/nmap/LICENSE",
+      "source": "pentesting-cyber-mcp/tree/servers/nmap/LICENSE",
+      "server": "nmap",
+      "sha256": "67cd0e15308e6601dee0e0b10fdfd6301b6259bf8960ea004c612cb61e705ea4",
+      "bytes": 1082
+    },
+    {
+      "path": "servers/pentesting-cyber-mcp/servers/nmap/package-lock.json",
+      "source": "pentesting-cyber-mcp/tree/servers/nmap/package-lock.json",
+      "server": "nmap",
+      "sha256": "c5abf8182145be13564de67ad363f0281a581ded411a602d83057f3e194faa24",
+      "bytes": 55907
+    },
+    {
+      "path": "servers/pentesting-cyber-mcp/servers/nmap/package.json",
+      "source": "pentesting-cyber-mcp/tree/servers/nmap/package.json",
+      "server": "nmap",
+      "sha256": "b97a60c604040ff9395e7b3f3de4afe6397f77afa61ad68caa62a85b353dbe1a",
+      "bytes": 1349
+    },
+    {
+      "path": "servers/pentesting-cyber-mcp/servers/nmap/src/index.ts",
+      "source": "pentesting-cyber-mcp/tree/servers/nmap/src/index.ts",
+      "server": "nmap",
+      "sha256": "feddfd7909179968c58452f0cc3a2548b39613b14f005ea8578889eba3c58c45",
+      "bytes": 2715
+    },
+    {
+      "path": "servers/pentesting-cyber-mcp/servers/nmap/tsconfig.json",
+      "source": "pentesting-cyber-mcp/tree/servers/nmap/tsconfig.json",
+      "server": "nmap",
+      "sha256": "c70bed8299820afaa22b0d8b0231bf53c07a7d91e941a1dd76fc4d2e80aa4f96",
+      "bytes": 187
+    },
+    {
+      "path": "servers/pentesting-cyber-mcp/servers/semgrep/package.json",
+      "source": "pentesting-cyber-mcp/tree/servers/semgrep/package.json",
+      "server": "semgrep",
+      "sha256": "a3a2184978c0612eef9c6e9e5f5ef6ad6688c798373b746d79522ac10f814585",
+      "bytes": 1354
+    },
+    {
+      "path": "servers/pentesting-cyber-mcp/servers/semgrep/src/index.ts",
+      "source": "pentesting-cyber-mcp/tree/servers/semgrep/src/index.ts",
+      "server": "semgrep",
+      "sha256": "293d305ebcb7c9ff5667809fd4e49217af49df8bb46b82b70e6656072f209a7b",
+      "bytes": 6484
+    },
+    {
+      "path": "servers/pentesting-cyber-mcp/servers/semgrep/tsconfig.json",
+      "source": "pentesting-cyber-mcp/tree/servers/semgrep/tsconfig.json",
+      "server": "semgrep",
+      "sha256": "c70bed8299820afaa22b0d8b0231bf53c07a7d91e941a1dd76fc4d2e80aa4f96",
+      "bytes": 187
+    },
+    {
+      "path": "servers/pentesting-cyber-mcp/tsconfig.base.json",
+      "source": "pentesting-cyber-mcp/tree/tsconfig.base.json",
+      "server": "shared",
+      "sha256": "dd8a64f21e7f4d34e6eb5edf1eeb6eaca12bc329a6db80a15f964132d58784a8",
+      "bytes": 577
+    }
+  ],
+  "source_bytes": 1405907,
+  "servers": [
+    "ghidra",
+    "ida",
+    "nmap",
+    "semgrep",
+    "hacktricks"
+  ],
+  "note": "Original selected source files only; dependencies, build outputs and credentials are excluded"
+}

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "ghidra": {
+        "type": "local",
+        "command": [
+          "C:\\Users\\Rayyan\\AppData\\Local\\Programs\\Python\\Python315\\python.EXE",
+          "-m",
+          "ghidra_mcp",
+          "--transport",
+          "stdio",
+          "--connect-timeout",
+          "2",
+          "--timeout",
+          "30"
+        ],
+        "enabled": true,
+        "environment": {
+          "PYTHONPATH": "C:\\Users\\Rayyan\\Desktop\\OpenCode JB\\MAHI-KIT\\mcp\\servers\\ghidra\\src"
+        }
+      },
+      "ida": {
+        "type": "local",
+        "command": [
+          "C:\\Users\\Rayyan\\AppData\\Local\\Programs\\Python\\Python315\\python.EXE",
+          "-m",
+          "ida_pro_mcp",
+          "--ida-rpc",
+          "http://127.0.0.1:13337/mcp?ext=dbg"
+        ],
+        "enabled": true,
+        "environment": {
+          "PYTHONPATH": "C:\\Users\\Rayyan\\Desktop\\OpenCode JB\\MAHI-KIT\\mcp\\servers\\ida\\src"
+        }
+      },
+      "nmap": {
+        "type": "local",
+        "command": [
+          "C:\\Program Files\\nodejs\\node.EXE",
+          "C:\\Users\\Rayyan\\Desktop\\OpenCode JB\\MAHI-KIT\\mcp\\servers\\pentesting-cyber-mcp\\servers\\nmap\\build/index.js"
+        ],
+        "enabled": true
+      },
+      "semgrep": {
+        "type": "local",
+        "command": [
+          "C:\\Program Files\\nodejs\\node.EXE",
+          "C:\\Users\\Rayyan\\Desktop\\OpenCode JB\\MAHI-KIT\\mcp\\servers\\pentesting-cyber-mcp\\servers\\semgrep\\build/index.js"
+        ],
+        "enabled": true
+      },
+      "hacktricks": {
+        "type": "local",
+        "command": [
+          "C:\\Program Files\\nodejs\\node.EXE",
+          "C:\\Users\\Rayyan\\Desktop\\OpenCode JB\\MAHI-KIT\\mcp\\servers\\hacktricks\\dist/index.js"
+        ],
+        "enabled": true
+      }
+    }
+  }
+}

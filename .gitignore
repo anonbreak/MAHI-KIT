@@ -1,0 +1,9 @@
+node_modules/
+.venv/
+__pycache__/
+.cache/
+.runs/
+dist/*.tmp
+*.log
+*.pyc
+Thumbs.db

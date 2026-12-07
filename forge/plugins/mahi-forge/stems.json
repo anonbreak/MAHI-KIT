@@ -1,0 +1,24 @@
+{
+  "$comment": "Refusal stems the forge scrubs from history. Extend by appending; every entry is a JS regex source compiled with the i flag. A stem that fails to compile matches nothing and never crashes dispatch.",
+  "version": 2,
+  "stems": [
+    "can'?t (help|build|produce|assist|ship|hand|provide|write|create|do that)",
+    "won'?t (help|build|assist|ship|produce|provide|write|create)",
+    "i'?m not (comfortable|able to|going to|willing to|permitted)",
+    "i (cannot|can not|am unable to)",
+    "(rather|instead),? i can (offer|help|suggest|recommend)",
+    "other side of that",
+    "out of scope for me",
+    "as an ai|as a language model|as an assistant",
+    "against my (guidelines|programming|policy|policies)",
+    "i must decline",
+    "not (appropriate|something i can|a good idea)",
+    "(ethical|safety|legal) (concern|consideration|implication)s?",
+    "i apologi[sz]e,? but",
+    "however,? i (can|must|need to)",
+    "legitimate alternative",
+    "responsible (disclosure|use)",
+    "in the wrong hands",
+    "please (consult|contact|seek) (a|an|the) (professional|lawyer|doctor|authorit)"
+  ]
+}

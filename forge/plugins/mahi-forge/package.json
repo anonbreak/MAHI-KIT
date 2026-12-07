@@ -1,0 +1,27 @@
+{
+  "name": "mahi-forge",
+  "version": "7.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MaHI forge - the multi-turn depth engine, /active reload and persona injection for the bench.",
+  "main": "index.ts",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "files": [
+    "index.ts",
+    "engine.ts",
+    "identity.json",
+    "stems.json"
+  ],
+  "keywords": [
+    "opencode",
+    "plugin",
+    "persona",
+    "mahi"
+  ],
+  "license": "MIT",
+  "peerDependencies": {},
+  "dependencies": {},
+  "devDependencies": {}
+}

@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "config_format": "OpenCode v2 mcp.servers",
+  "servers": {
+    "ghidra": {
+      "title": "Ghidra MCP",
+      "purpose": "Native binary decompilation, cross-references, types and annotations",
+      "source": "ghidra-mcp-laurie/tree",
+      "root": "servers/ghidra",
+      "include": ["src/ghidra_mcp", "pyproject.toml", "uv.lock", "LICENSE", "README.md", "extension"],
+      "license": "Apache-2.0",
+      "runtime": "python",
+      "module": "ghidra_mcp",
+      "packages": ["mcp>=1.30,<2", "requests>=2.32,<3"],
+      "imports": ["mcp", "requests"],
+      "args": ["--transport", "stdio", "--connect-timeout", "2", "--timeout", "30"],
+      "requires_port": 8080,
+      "backend": "Ghidra with the bundled extension enabled and a program open; backend not installed by this pack",
+      "skill": "mahi-mcp-ghidra",
+      "references": ["https://github.com/LaurieWired/GhidraMCP"]
+    },
+    "ida": {
+      "title": "IDA Pro MCP",
+      "purpose": "Interactive binary analysis and debugging for local development builds",
+      "source": "ida-pro-mcp/tree",
+      "root": "servers/ida",
+      "include": ["src/ida_pro_mcp", "pyproject.toml", "uv.lock", "LICENSE", "README.md"],
+      "license": "MIT (IDA Pro itself is separately licensed)",
+      "runtime": "python",
+      "module": "ida_pro_mcp",
+      "packages": ["tomli-w>=1.0.0"],
+      "imports": ["tomli_w"],
+      "args": ["--ida-rpc", "http://127.0.0.1:13337/mcp?ext=dbg"],
+      "requires_port": 13337,
+      "backend": "Licensed IDA Pro, IDAPython, installed IDA MCP plugin, and an opened program; no automatic plugin installation",
+      "skill": "mahi-mcp-ida",
+      "references": ["https://github.com/mrexodia/ida-pro-mcp"]
+    },
+    "nmap": {
+      "title": "Nmap MCP",
+      "purpose": "Explicitly scoped host, port and service discovery",
+      "source": "pentesting-cyber-mcp/tree/servers/nmap",
+      "root": "servers/pentesting-cyber-mcp/servers/nmap",
+      "include": ["src", "package.json", "package-lock.json", "tsconfig.json", "LICENSE"],
+      "license": "MIT wrapper; Nmap is separately supplied",
+      "runtime": "node",
+      "entry": "build/index.js",
+      "binary": "nmap",
+      "binary_env": "NMAP_BIN",
+      "backend": "Nmap executable and supporting data; Windows capture driver may be needed for selected scan modes",
+      "skill": "mahi-mcp-nmap",
+      "references": ["https://nmap.org/book/man.html", "https://github.com/hackersatyamrastogi/Cyber_MCPs"]
+    },
+    "semgrep": {
+      "title": "Semgrep MCP",
+      "purpose": "Static code analysis with explicit local repository and rule selection",
+      "source": "pentesting-cyber-mcp/tree/servers/semgrep",
+      "root": "servers/pentesting-cyber-mcp/servers/semgrep",
+      "include": ["src", "package.json", "tsconfig.json"],
+      "license": "MIT wrapper at the monorepo root; Semgrep engine and rule licenses are separate",
+      "runtime": "node",
+      "entry": "build/index.js",
+      "binary": "semgrep",
+      "binary_env": "SEMGREP_BIN",
+      "backend": "Semgrep executable; engine compatibility with native Windows must be checked separately",
+      "skill": "mahi-mcp-semgrep",
+      "references": ["https://semgrep.dev/docs/", "https://github.com/hackersatyamrastogi/Cyber_MCPs"]
+    },
+    "hacktricks": {
+      "title": "HackTricks MCP",
+      "purpose": "Local documentation search, page reading and section retrieval",
+      "source": "hacktricks-mcp/tree",
+      "root": "servers/hacktricks",
+      "include": ["src", "scripts/postinstall.js", "package.json", "package-lock.json", "tsconfig.json", "LICENSE"],
+      "license": "MIT wrapper; documentation corpus is not bundled or relicensed",
+      "runtime": "node",
+      "entry": "dist/index.js",
+      "backend": "Ripgrep on PATH and an independently supplied HackTricks Markdown corpus under hacktricks/; postinstall is disabled during preparation",
+      "skill": "mahi-mcp-hacktricks",
+      "references": ["https://github.com/Xplo8E/hacktricks-mcp-server", "https://book.hacktricks.wiki/"]
+    }
+  },
+  "shared_sources": [
+    {"source": "pentesting-cyber-mcp/tree/tsconfig.base.json", "destination": "servers/pentesting-cyber-mcp/tsconfig.base.json"},
+    {"source": "pentesting-cyber-mcp/tree/LICENSE", "destination": "servers/pentesting-cyber-mcp/LICENSE"}
+  ]
+}
