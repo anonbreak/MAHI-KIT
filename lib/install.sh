@@ -56,7 +56,7 @@ say_step "mcp config fragment"
 frag="$home_/mcp.mahi.json"
 pyname=$(find_python)
 if [ -n "$pyname" ]; then
-    "$pyname" "$kit/tools/mcp_doctor.py" --emit-config --out "$frag"
+    run_python "$pyname" "$kit/tools/mcp_doctor.py" --emit-config --out "$frag"
     if [ -f "$frag" ]; then
         say_ok "wrote $frag"
     else

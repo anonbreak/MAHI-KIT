@@ -157,14 +157,14 @@ install_skills() {
     seenfile="$(mktemp "${TMPDIR:-/tmp}/mahi-seen.XXXXXX")"
     while IFS= read -r skill; do
         name="$(basename "$skill")"
-        if grep -qxF -- "$name" "$seenfile"; then
+        if LC_ALL=C grep -qixF -- "$name" "$seenfile"; then
             skipped=$((skipped + 1))
             continue
         fi
         printf '%s\n' "$name" >> "$seenfile"
         cp -R "$skill" "$dst/$name"
         copied=$((copied + 1))
-    done < <(sort "$list")
+    done < "$list"
 
     rm -f "$list" "$seenfile"
     say_ok "installed $copied skills into $dst ($skipped duplicate names skipped)"
@@ -172,14 +172,31 @@ install_skills() {
     return 0
 }
 
+# Every pack_zip build stamps BUILD-VARIANT.txt with a machine line `variant: <token>`
+# before any prose, so the installer decides from one grep instead of reading a paragraph.
+# Prints lean | split | cipher | full | unknown. Unknown means an archive built before the
+# marker existed; those keep the old warning rather than claiming a completeness we can't
+# verify.
+get_kit_variant() {
+    bv="$1/BUILD-VARIANT.txt"
+    [ -f "$bv" ] || { echo unknown; return; }
+    token="$(sed -n 's/^[[:space:]]*[Vv][Aa][Rr][Ii][Aa][Nn][Tt][[:space:]]*:[[:space:]]*\([A-Za-z][A-Za-z]*\).*/\1/p' "$bv" 2>/dev/null | head -n1)"
+    if [ -n "$token" ]; then
+        echo "$token" | tr 'A-Z' 'a-z'
+        return
+    fi
+    if grep -qi 'lean build' "$bv" 2>/dev/null; then echo lean; else echo unknown; fi
+}
+
 # The -Split build ships the trigger-dense example text in a companion archive. Restore
 # it over the kit tree and check every file against the flat checksum list inside.
 # Same resolution order as the PowerShell twin: MAHI_PAYLOAD_ZIP, kit root, kit parent.
 restore_payloads() {
     kit="$1"
-    # A -Lean build carries BUILD-VARIANT.txt and ships no companion corpus, so a leftover
-    # payloads archive beside it must not trigger a passphrase prompt.
-    if [ -f "$kit/BUILD-VARIANT.txt" ]; then
+    variant="$(get_kit_variant "$kit")"
+    # A -Lean build ships no companion corpus, so a leftover payloads archive beside it
+    # must not trigger a passphrase prompt.
+    if [ "$variant" = "lean" ]; then
         say_ok "lean build - this archive carries no companion corpus"
         return 1
     fi
@@ -188,7 +205,13 @@ restore_payloads() {
         if [ -n "$c" ] && [ -f "$c" ]; then archive="$c"; break; fi
     done
     if [ -z "$archive" ]; then
-        say_warn "no payload archive - installing without the withheld example text (set MAHI_PAYLOAD_ZIP to re-add it)"
+        # A full build withholds nothing, so a missing companion is the expected state;
+        # calling it a warning makes the receiver think the kit arrived pruned.
+        if [ "$variant" = "full" ]; then
+            say_ok "full build - nothing withheld, the corpus is already in place"
+        else
+            say_warn "no payload archive - installing without the withheld example text (set MAHI_PAYLOAD_ZIP to re-add it)"
+        fi
         return 1
     fi
     if ! have unzip; then
@@ -253,17 +276,106 @@ restore_payloads() {
 # Run a command, echo nothing on success, the captured output on failure.
 have() { command -v "$1" >/dev/null 2>&1; }
 
+# A runtime installed after this shell started is on the registry/system PATH but not on
+# $PATH here, so a fresh auto-install looks like a failure. Rather than parse the registry
+# from three different posix shells, add the directories the kit's own auto-installer writes
+# to (python.org per-user, nodejs.org per-machine, nvm, the usual homebrew/local bins) and
+# let the normal command -v resolution find them. Runs once per shell.
+refresh_runtime_path() {
+    [ "${MAHI_PATH_REFRESHED:-0}" = 1 ] && return 0
+    MAHI_PATH_REFRESHED=1
+    local dir
+    for dir in \
+        "$HOME/AppData/Local/Programs/Python" \
+        "$HOME"/AppData/Local/Programs/Python/Python3* \
+        "/c/Program Files/nodejs" \
+        "/c/Program Files/Python313" "/c/Program Files/Python312" "/c/Program Files/Python311" \
+        "$HOME/.nvm/versions/node"/*/bin \
+        "$HOME/.local/bin" "$HOME/bin" /usr/local/bin /opt/homebrew/bin; do
+        [ -d "$dir" ] || continue
+        case ":$PATH:" in *":$dir:"*) continue ;; esac
+        PATH="$dir:$PATH"
+    done
+    export PATH
+    return 0
+}
+
 # First interpreter that actually executes. Windows ships a python3 alias stub
 # that answers command -v and then fails, so presence alone is not enough.
 find_python() {
-    local c
-    for c in python3 python; do
-        if command -v "$c" >/dev/null 2>&1 && "$c" -c 'pass' >/dev/null 2>&1; then
-            printf '%s' "$c"
-            return 0
-        fi
+    local c path v major minor attempt
+    for attempt in 1 2; do
+        [ "$attempt" -eq 2 ] && refresh_runtime_path
+        for c in python3 python; do
+            path="$(command -v "$c")" || continue
+            case "$path" in *[Mm]icrosoft/WindowsApps/*) continue ;; esac
+            v="$("$c" -c 'import sys; print("%d.%d.%d" % sys.version_info[:3])' 2>/dev/null)" || continue
+            v="${v%$'\r'}"
+            [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || continue
+            major="${v%%.*}"; minor="${v#*.}"; minor="${minor%%.*}"
+            if [ "$major" -gt 3 ] || { [ "$major" -eq 3 ] && [ "$minor" -ge 11 ]; }; then
+                printf '%s' "$c"
+                return 0
+            fi
+        done
     done
     return 1
+}
+
+find_node() {
+    local v attempt
+    for attempt in 1 2; do
+        [ "$attempt" -eq 2 ] && refresh_runtime_path
+        command -v node >/dev/null 2>&1 || continue
+        v="$(node -v 2>/dev/null)" || continue
+        v="${v%$'\r'}"
+        [[ "$v" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || continue
+        printf '%s' node
+        return 0
+    done
+    return 1
+}
+
+# --- native path translation --------------------------------------------------
+
+# Git bash hands /c/Users/... to every child. A Windows-native python (the usual
+# case - python.org installer, no MSYS interpreter on PATH) reads that as relative
+# and opens C:\c\Users\... instead, so every script path fails with ENOENT. cygpath
+# ships with Git bash and does the conversion; an MSYS/Cygwin python must be given
+# the POSIX form, so the translation is gated on the interpreter's own platform.
+to_native() {
+    if have cygpath; then
+        cygpath -w "$1" 2>/dev/null && return 0
+    fi
+    printf '%s' "$1"
+}
+
+py_is_native() {
+    local c="$1" plat
+    if [ -z "${MAHI_PY_PLATFORM+set}" ]; then
+        plat="$("$c" -c 'import sys; print(sys.platform)' 2>/dev/null)" || plat=""
+        MAHI_PY_PLATFORM="${plat%$'\r'}"
+    fi
+    [ "$MAHI_PY_PLATFORM" = "win32" ]
+}
+
+# run_python <interpreter> <script> [args...] - the child's exit code is left in $?.
+# Absolute-path arguments are rewritten for a Windows interpreter; flags, names and
+# option values pass through untouched.
+run_python() {
+    local py="$1"; shift
+    local args=() a
+    if py_is_native "$py"; then
+        for a in "$@"; do
+            case "$a" in
+                /*) args+=("$(to_native "$a")") ;;
+                *)  args+=("$a") ;;
+            esac
+        done
+    else
+        args=("$@")
+    fi
+    "$py" "${args[@]}"
 }
 
 # --- tiny json ---------------------------------------------------------------

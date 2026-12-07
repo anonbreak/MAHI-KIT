@@ -167,6 +167,24 @@ python tools\mcp_doctor.py --skip-probe    # preconditions only, no spawn
 python tools\mcp_doctor.py --emit-config --out mcp.mahi.json
 ```
 
+`tools\mcp_start.py` is the actor. Same catalog, same preconditions, but it fixes what it can
+instead of only reporting it:
+
+```
+python tools\mcp_start.py                  # every server
+python tools\mcp_start.py --server ghidra  # one server
+python tools\mcp_start.py --prepare-only   # deps and builds, never launch a GUI
+python tools\mcp_start.py --wait 180       # longer port timeout for a cold Ghidra
+python tools\mcp_start.py --json           # machine-readable
+```
+
+Per server: doctor precondition → if the gap is dependencies or a missing node build, run
+`mcp_pack.prepare()` → if the gap is a closed backend port, resolve the host application
+(`<NAME>_HOME` → doctor's PATH-independent resolver → the known install roots), launch it
+detached, poll the listener until `--wait`, then re-probe through `mcp_doctor.probe()`. Exit
+0 all live, 2 a server needs a human, 1 this tool failed. Nothing global is written and no
+user config is touched.
+
 Three states, and the difference matters:
 
 - **alive** — spawned, initialized, tools listed. `hacktricks` is alive at 7 tools on a stock box.
@@ -178,12 +196,15 @@ Current state on this machine:
 ```
 ghidra     blocked  backend not listening on 127.0.0.1:8080; start the host application first
 ida        blocked  backend not listening on 127.0.0.1:13337; start the host application first
-nmap       blocked  nmap missing; set NMAP_BIN to its absolute path
-semgrep    blocked  semgrep missing; set SEMGREP_BIN to its absolute path
+nmap       alive    tools=1
+semgrep    alive    tools=4
 hacktricks alive    tools=7
 
-doctor: 1 alive, 4 blocked, 0 dead
+doctor: 3 alive, 2 blocked, 0 dead
 ```
+
+The two blocked rows are blocked because neither Ghidra nor IDA is installed on this box;
+`mcp_start.py` finds that out the same way and says so instead of opening a window.
 
 To add a server: drop an entry into `catalog.json` with `runtime` (`node` or `python`), `root`, `entry` or `module`, optional `args`, `binary` + `binary_env`, `imports`, and `requires_port` when a host application owns the socket. The doctor picks it up, the fragment emitter emits it. No code change.
 
@@ -196,25 +217,33 @@ MAHI-KIT/
   README.md                    this file
   CHAIN.md                     what the chain carries, wedge by wedge
   mahi-packed-files/           install  uninstall  verify  (.bat and .sh)
-  lib/                         mahi-common  install  uninstall  verify  (both .ps1 and .sh)
-                               plus bootstrap.ps1
+  lib/                         mahi-common  install  uninstall  verify  bootstrap  ensure-runtimes
+                               (each in .ps1 and .sh)
   forge/
     persona/                   AGENTS.md  CORE.txt  ACTIVATION.txt
     chain/                     00-core 10-editorial 20-build 30-mcp 40-surface + manifest
     commands/                  active  chain  mcp  verify
     agents/                    mahi-bench
-    skills/                    16 lanes, 1400+ skills
+    plugins/mahi-forge/        engine.ts  index.ts  identity.json  stems.json  package.json
+    skills/                    1400+ skills, one directory per skill
     curated-skills/            12 game/dev skills
     mcp-skills/                5 per-server skills
-    plugins/mahi-forge/        engine.ts  index.ts  identity.json  stems.json  package.json
   mcp/
     catalog.json               five servers, extensible
     mcp.servers.json           emitted fragment
   tools/
     mcp_doctor.py              precondition + stdio probe + config emitter
+    mcp_start.py               starts the backends: prepare, launch host app, wait, re-probe
+    mcp_pack.py                catalog, bundle, prepare (venv / npm ci / tsc), verify, config
+    mcp_sources.py             integrity of the bundled server sources
+    mcp_probe.py               raw stdio handshake against one server
+    pack_zip.ps1               builds the artifact (held out of the -Lean archive only)
   tests/
-    run_forge_tests.cjs        15 behavior tests
+    run_forge_tests.cjs        forge behaviour tests
     test_forge_active.cjs      the suite
+    test_mcp_transport.py      spawn / initialize / tools/list contract
+    test_installers.py         launcher and installer behaviour
+    artifact-lifecycle.ps1     extract -> install -> verify -> uninstall in a throwaway home
 ```
 
 ---

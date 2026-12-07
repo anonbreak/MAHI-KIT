@@ -25,6 +25,8 @@ import sysconfig
 import threading
 import time
 
+import mcp_pack
+
 KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CATALOG = os.path.join(KIT, "mcp", "catalog.json")
 TIMEOUT = 15.0
@@ -37,6 +39,32 @@ def load_catalog() -> dict:
 
 def which(cmd: str) -> str | None:
     return shutil.which(cmd)
+
+
+_STREAM_DEAD = object()
+
+
+def node_path() -> str | None:
+    """Absolute path to node, or None. PATH first, then the known install roots -
+    a -NoProfile child shell right after an auto-install has neither the refreshed
+    machine PATH nor node on PATH, but the binary is on disk."""
+    found = which("node")
+    if found:
+        return found
+    if os.name == "nt":
+        for candidate in (
+            r"C:\Program Files\nodejs\node.exe",
+            r"C:\Program Files (x86)\nodejs\node.exe",
+            os.path.join(os.path.expanduser("~"), "AppData", "Local", "Programs", "nodejs", "node.exe"),
+            os.path.join(os.path.expanduser("~"), "scoop", "apps", "nodejs-lts", "current", "node.exe"),
+        ):
+            if os.path.isfile(candidate):
+                return candidate
+    else:
+        for candidate in ("/usr/local/bin/node", "/usr/bin/node", "/opt/homebrew/bin/node"):
+            if os.path.isfile(candidate):
+                return candidate
+    return None
 
 
 def _suffixes() -> list[str]:
@@ -63,9 +91,13 @@ def _extra_dirs() -> list[str]:
             os.path.join(home, ".cargo", "bin"),
             os.path.join(home, "scoop", "shims"),
             programs,
+            os.path.join(programs, "nodejs"),
             os.path.join(programs, "Python313", "Scripts"),
             os.path.join(programs, "Python312", "Scripts"),
             os.path.join(programs, "Python311", "Scripts"),
+            r"C:\Program Files\nodejs",
+            r"C:\Program Files (x86)\nodejs",
+            os.path.join(home, "scoop", "apps", "nodejs-lts", "current"),
             os.path.join(programs, "nmap"),
             r"C:\Program Files\Nmap",
             r"C:\Program Files (x86)\Nmap",
@@ -138,9 +170,9 @@ def precheck(spec: dict, root: str) -> tuple[bool, str]:
     if runtime == "node":
         entry = os.path.join(root, spec.get("entry", ""))
         if not os.path.isfile(entry):
-            return False, "entry missing: " + os.path.relpath(entry, KIT)
-        if not which("node"):
-            return False, "node not on PATH"
+            return False, "entry missing: " + os.path.relpath(entry, KIT) + "; run lib/bootstrap.ps1 (or .sh) to rebuild it"
+        if not node_path():
+            return False, "node not found; run the installer again or install Node.js LTS"
         binary = spec.get("binary")
         if binary:
             env_name = spec.get("binary_env", "")
@@ -154,8 +186,10 @@ def precheck(spec: dict, root: str) -> tuple[bool, str]:
         src = os.path.join(root, "src")
         if not os.path.isdir(src) and not os.path.isdir(os.path.join(root, module)):
             return False, "package root missing under " + os.path.relpath(root, KIT)
-        if not which("python"):
-            return False, "python not on PATH"
+        try:
+            interpreter = mcp_pack.python_runtime()
+        except ValueError as exc:
+            return False, str(exc)
         wanted = [module] + [i for i in spec.get("imports", []) if i]
         probe_code = (
             "import importlib.util,sys;"
@@ -164,13 +198,18 @@ def precheck(spec: dict, root: str) -> tuple[bool, str]:
             "print(','.join(missing));"
             "sys.exit(1 if missing else 0)" % (wanted,)
         )
-        probe = subprocess.run(
-            [which("python"), "-c", probe_code],
-            cwd=root,
-            env=child_env(spec, root),
-            capture_output=True,
-            text=True,
-        )
+        try:
+            probe = subprocess.run(
+                [interpreter, "-c", probe_code],
+                cwd=root,
+                env=child_env(spec, root),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=TIMEOUT,
+            )
+        except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
+            return False, "Python dependency check failed: " + str(exc)
         if probe.returncode != 0:
             missing = (probe.stdout or "").strip() or module
             return False, "dependencies not importable (%s); install them for this server" % missing
@@ -184,6 +223,7 @@ def child_env(spec: dict, root: str) -> dict:
     if os.path.isdir(src):
         env["PYTHONPATH"] = src + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
     env["PYTHONUNBUFFERED"] = "1"
+    env["PYTHONIOENCODING"] = "utf-8"
     return env
 
 
@@ -191,7 +231,7 @@ def argv_for(spec: dict, root: str) -> list[str]:
     runtime = spec.get("runtime", "")
     args = list(spec.get("args", []))
     if runtime == "node":
-        argv = [which("node") or "node", os.path.join(root, spec.get("entry", ""))]
+        argv = [node_path() or "node", os.path.join(root, spec.get("entry", ""))]
         binary = spec.get("binary")
         if binary:
             # These wrappers read the helper path from argv[0] and exit(1) with a
@@ -201,7 +241,7 @@ def argv_for(spec: dict, root: str) -> list[str]:
             argv.append(resolve_binary(binary, spec.get("binary_env", "")) or binary)
         return argv + args
     if runtime == "python":
-        return [which("python") or "python", "-m", spec.get("module", "")] + args
+        return [mcp_pack.python_runtime(), "-m", spec.get("module", "")] + args
     raise RuntimeError("unknown runtime: " + runtime)
 
 
@@ -217,18 +257,26 @@ class Stdio:
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             bufsize=1,
         )
         self.lines: queue.Queue[str] = queue.Queue()
         self.next_id = 1
-        threading.Thread(target=self._pump, daemon=True).start()
+        self.pump = threading.Thread(target=self._pump, daemon=True)
+        self.pump.start()
 
     def _pump(self) -> None:
         assert self.proc.stdout is not None
-        for line in self.proc.stdout:
-            line = line.strip()
-            if line:
-                self.lines.put(line)
+        try:
+            for line in self.proc.stdout:
+                line = line.strip()
+                if line:
+                    self.lines.put(line)
+        except Exception as exc:  # noqa: BLE001 - a dead stream must outlive the thread
+            self.lines.put(_STREAM_DEAD)
+            return
+        self.lines.put(_STREAM_DEAD)
 
     def send(self, payload: dict) -> None:
         assert self.proc.stdin is not None
@@ -244,6 +292,8 @@ class Stdio:
             try:
                 line = self.lines.get(timeout=remaining)
             except queue.Empty:
+                break
+            if line is _STREAM_DEAD:
                 break
             try:
                 msg = json.loads(line)
@@ -268,8 +318,13 @@ class Stdio:
         except Exception:
             try:
                 self.proc.kill()
+                self.proc.wait(timeout=3)
             except Exception:
                 pass
+        self.pump.join(timeout=1)
+        for handle in (self.proc.stdin, self.proc.stdout):
+            if handle:
+                handle.close()
 
 
 def probe(name: str, spec: dict, root: str) -> dict:
@@ -356,6 +411,13 @@ def emit_config(catalog: dict, path: str) -> int:
 
 
 def main() -> int:
+    # Server names and notes can carry non-ASCII; a cp1252 console must not
+    # kill the report on the way out.
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
     ap = argparse.ArgumentParser(description="bench MCP doctor")
     ap.add_argument("--emit-config", action="store_true", help="write the OpenCode v2 config fragment")
     ap.add_argument("--out", default=os.path.join(KIT, "mcp", "mcp.servers.json"), help="fragment destination")

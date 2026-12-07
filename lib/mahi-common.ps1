@@ -16,6 +16,72 @@ function Get-OpenCodeHome {
     return (Join-Path $env:USERPROFILE ".config\opencode")
 }
 
+# A runtime installed after this process started is already recorded in the registry PATH,
+# but $env:Path was snapshotted when the process was created - so a python.org or winget
+# install stays invisible until the terminal is reopened. Read both scopes back and merge
+# them into the live PATH once. Compared as exact directories, not substrings, because
+# C:\Python3 is a substring of C:\Python313 and a substring test silently drops the newer
+# entry. Returns the directories that were added.
+function Update-SessionPath {
+    if ($script:MAHI_PATH_SYNCED) { return @() }
+    $script:MAHI_PATH_SYNCED = $true
+
+    $have = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
+    foreach ($p in ($env:Path -split ';')) { [void]$have.Add($p.Trim().TrimEnd('\')) }
+
+    $added = New-Object System.Collections.Generic.List[string]
+    foreach ($hive in @('HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment', 'HKCU:\Environment')) {
+        $raw = $null
+        try { $raw = (Get-ItemProperty -LiteralPath $hive -Name Path -ErrorAction SilentlyContinue).Path } catch { $raw = $null }
+        if (-not $raw) { continue }
+        foreach ($p in ($raw -split ';')) {
+            $t = $p.Trim().TrimEnd('\')
+            if (-not $t) { continue }
+            if (-not (Test-Path -LiteralPath $t)) { continue }
+            if ($have.Add($t)) { [void]$added.Add($t) }
+        }
+    }
+    if ($added.Count) { $env:Path = (($added -join ';') + ';' + $env:Path) }
+    return $added.ToArray()
+}
+
+function Find-Runtime {
+    param([ValidateSet('python', 'node')][string]$Kind)
+    $names = @('node')
+    $arguments = @('-v')
+    if ($Kind -eq 'python') {
+        $names = @('python', 'python3')
+        $arguments = @('-c', "import sys; print('%d.%d.%d' % sys.version_info[:3])")
+    }
+    # Second pass only after the registry merge, so an auto-installed runtime is usable in
+    # the same shell that installed it instead of needing a terminal restart.
+    for ($attempt = 1; $attempt -le 2; $attempt++) {
+        if ($attempt -eq 2) { $null = Update-SessionPath }
+        foreach ($name in $names) {
+            foreach ($cmd in @(Get-Command $name -CommandType Application -All -ErrorAction SilentlyContinue)) {
+                if (-not $cmd -or $cmd.Source -match '[\\/]Microsoft[\\/]WindowsApps[\\/]') { continue }
+                $old = $ErrorActionPreference
+                try {
+                    $ErrorActionPreference = 'Continue'
+                    # never assign $LASTEXITCODE locally - the write shadows the
+                    # automatic variable and every child then reads back the stub.
+                    $out = @(& $cmd.Source @arguments 2>$null)
+                    $code = $LASTEXITCODE
+                    $text = ($out -join "`n").Trim()
+                    if ($code -ne 0) { continue }
+                    if ($Kind -eq 'node' -and $text -match '^v\d+\.\d+\.\d+$') { return $cmd }
+                    if ($Kind -eq 'python' -and $text -match '^\d+\.\d+\.\d+$' -and [version]$text -ge [version]'3.11') { return $cmd }
+                } catch {
+                    continue
+                } finally {
+                    $ErrorActionPreference = $old
+                }
+            }
+        }
+    }
+    return $null
+}
+
 function Get-Stamp {
     return (Get-Date -Format "yyyyMMdd-HHmmss")
 }
@@ -37,12 +103,33 @@ function Invoke-Quiet {
     )
     $prev = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
+    $code = 127
     try {
         & $FilePath @Arguments 2>&1 | ForEach-Object { Write-Host ("  | " + [string]$_) }
+        $code = $LASTEXITCODE
+    } catch {
+        Write-Warn2 $_.Exception.Message
     } finally {
         $ErrorActionPreference = $prev
     }
-    return $LASTEXITCODE
+    return $code
+}
+
+# Every pack_zip build stamps BUILD-VARIANT.txt with a machine line `variant: <token>`
+# first, then prose a human can read. Reading only the token means the installer never has
+# to parse a paragraph to know whether a companion archive is supposed to exist.
+# Returns lean | split | cipher | full | unknown. `unknown` covers archives built before the
+# marker existed, and those keep the old warning rather than silently claiming completeness.
+function Get-KitVariant {
+    param([Parameter(Mandatory=$true)][string]$Kit)
+    $path = Join-Path $Kit 'BUILD-VARIANT.txt'
+    if (-not (Test-Path -LiteralPath $path)) { return 'unknown' }
+    $text = ''
+    try { $text = [IO.File]::ReadAllText($path) } catch { return 'unknown' }
+    if ($text -match '(?im)^\s*variant\s*:\s*([A-Za-z]+)') { return $Matches[1].ToLowerInvariant() }
+    # Pre-token markers: the old -Lean build wrote prose only.
+    if ($text -match '(?i)lean build') { return 'lean' }
+    return 'unknown'
 }
 
 # The -Split build ships the trigger-dense example text in a second archive. Install
@@ -53,10 +140,12 @@ function Invoke-Quiet {
 function Restore-Payloads {
     param([Parameter(Mandatory=$true)][string]$Kit)
 
-    # A -Lean build carries BUILD-VARIANT.txt and ships no corpus text at all. Without this
-    # guard, a leftover MAHI-KIT-PAYLOADS.zip sitting beside the installer would make a lean
-    # install ask for a passphrase it has no use for.
-    if (Test-Path -LiteralPath (Join-Path $Kit 'BUILD-VARIANT.txt')) {
+    $variant = Get-KitVariant -Kit $Kit
+
+    # A -Lean build ships no corpus text at all. Without this guard, a leftover
+    # MAHI-KIT-PAYLOADS.zip sitting beside the installer would make a lean install ask for
+    # a passphrase it has no use for.
+    if ($variant -eq 'lean') {
         Write-Ok "lean build - this archive carries no companion corpus"
         return $false
     }
@@ -69,7 +158,13 @@ function Restore-Payloads {
     $archive = $null
     foreach ($c in $cands) { if (-not $archive -and (Test-Path -LiteralPath $c)) { $archive = $c } }
     if (-not $archive) {
-        Write-Warn2 "no payload archive - installing without the withheld example text (set MAHI_PAYLOAD_ZIP to re-add it)"
+        # A full build withholds nothing, so a missing companion is the expected state and
+        # saying "warning" about it makes the receiver think the kit arrived pruned.
+        if ($variant -eq 'full') {
+            Write-Ok "full build - nothing withheld, the corpus is already in place"
+        } else {
+            Write-Warn2 "no payload archive - installing without the withheld example text (set MAHI_PAYLOAD_ZIP to re-add it)"
+        }
         return $false
     }
 
@@ -250,7 +345,7 @@ function Install-Skills {
     }
     New-Item -ItemType Directory -Force -Path $Target | Out-Null
 
-    $seen = New-Object 'System.Collections.Generic.HashSet[string]'
+    $seen = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
     $copied = 0
     $skipped = 0
     foreach ($skill in $sources) {

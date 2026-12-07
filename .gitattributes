@@ -1,0 +1,22 @@
+# Line endings are part of the artifact, not a local preference. A clone on a machine
+# with a different core.autocrlf must still produce launchers that run.
+* text=auto
+
+# POSIX launchers: a stray CR turns "set -u" into "set -u\r: command not found".
+*.sh    text eol=lf
+*.bash  text eol=lf
+
+# cmd.exe needs CRLF for labelled/goto blocks; PowerShell reads either but the kit's
+# own packer writes these as CRLF, so the tree matches the build.
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+*.ps1   text eol=crlf
+
+# Nothing below is ever re-encoded - binaries and payload archives.
+*.zip   binary
+*.png   binary
+*.jpg   binary
+*.ico   binary
+*.pdf   binary
+*.woff2 binary
+*.pyc   binary

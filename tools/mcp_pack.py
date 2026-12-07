@@ -44,10 +44,52 @@ def python_runtime():
 
 def child_environment(server):
     env = os.environ.copy()
-    env.update(PYTHONUNBUFFERED="1", PYTHONDONTWRITEBYTECODE="1", PYTHONNOUSERSITE="1")
+    env.update(PYTHONUNBUFFERED="1", PYTHONDONTWRITEBYTECODE="1", PYTHONNOUSERSITE="1",
+               PYTHONIOENCODING="utf-8")
     if server["runtime"] == "python":
         env["PYTHONPATH"] = str(server_root(server) / "src")
     return env
+
+
+def node_runtime():
+    """Absolute path to node. PATH first, then the known install roots - the
+    shell that runs right after an auto-install may not have the refreshed PATH."""
+    found = shutil.which("node")
+    if found:
+        return found
+    home = Path(os.path.expanduser("~"))
+    if os.name == "nt":
+        candidates = [
+            Path(r"C:\Program Files\nodejs\node.exe"),
+            Path(r"C:\Program Files (x86)\nodejs\node.exe"),
+            home / "AppData" / "Local" / "Programs" / "nodejs" / "node.exe",
+            home / "scoop" / "apps" / "nodejs-lts" / "current" / "node.exe",
+        ]
+    else:
+        candidates = [Path("/usr/local/bin/node"), Path("/usr/bin/node"), Path("/opt/homebrew/bin/node")]
+    for candidate in candidates:
+        if candidate.is_file():
+            return str(candidate)
+    return None
+
+
+def npm_runtime():
+    """Absolute path to npm. PATH first, then the directory holding node - after an
+    auto-install the shell can have node on disk and npm beside it while neither is
+    on the PATH this process inherited."""
+    names = ("npm.cmd", "npm") if os.name == "nt" else ("npm",)
+    for name in names:
+        found = shutil.which(name)
+        if found:
+            return found
+    node = node_runtime()
+    if node:
+        directory = Path(node).parent
+        for name in names:
+            candidate = directory / name
+            if candidate.is_file():
+                return str(candidate)
+    return None
 
 
 def launch_spec(name):
@@ -56,9 +98,9 @@ def launch_spec(name):
     if server["runtime"] == "python":
         argv = [python_runtime(), "-m", server["module"], *server.get("args", [])]
     else:
-        node = shutil.which("node")
+        node = node_runtime()
         if not node:
-            raise ValueError("Node.js is not on PATH")
+            raise ValueError("Node.js not found on PATH or in the known install roots")
         entry = cwd / server["entry"]
         if not entry.is_file():
             raise ValueError(f"Missing built entrypoint; run prepare --server {name}")
@@ -125,7 +167,8 @@ def doctor(name="all"):
             try:
                 code = "import importlib.util,json,sys;print(json.dumps([m for m in sys.argv[1:] if importlib.util.find_spec(m) is None]))"
                 result = subprocess.run([python_runtime(), "-c", code, *server["imports"]],
-                                        capture_output=True, text=True, timeout=20)
+                                        env=child_environment(server), capture_output=True,
+                                        text=True, encoding="utf-8", timeout=20)
                 if result.returncode:
                     issues.append("Python dependency check failed")
                 else:
@@ -201,18 +244,21 @@ def prepare(name):
     for key, server in selected(name).items():
         directory = server_root(server)
         if server["runtime"] == "python":
-            venv = PACK / ".venv"
-            interpreter = venv_interpreter()
-            if not interpreter.is_file():
-                run_checked([sys.executable, "-m", "venv", str(venv)], ROOT, env)
+            if os.environ.get("MAHI_MCP_PYTHON"):
+                interpreter = python_runtime()
+            else:
+                interpreter = venv_interpreter()
+                if not interpreter.is_file():
+                    run_checked([sys.executable, "-m", "venv", str(PACK / ".venv")], ROOT, env)
             run_checked([str(interpreter), "-m", "pip", "install", "--no-input", *server["packages"]], ROOT, env)
         else:
-            npm = shutil.which("npm.cmd" if os.name == "nt" else "npm")
-            node = shutil.which("node")
+            npm = npm_runtime()
+            node = node_runtime()
             if not npm or not node:
-                raise ValueError("Node.js and npm are required for wrapper preparation")
+                raise ValueError("Node.js and npm are required for wrapper preparation; "
+                                 "run lib/ensure-runtimes.ps1 (or bash lib/ensure-runtimes.sh)")
             mode = "ci" if (directory / "package-lock.json").exists() else "install"
-            run_checked([npm, mode, "--ignore-scripts", "--no-audit", "--no-fund"], directory, env)
+            run_checked([npm, mode, "--include=dev", "--ignore-scripts", "--no-audit", "--no-fund"], directory, env)
             # Invoke the compiler directly; no package lifecycle scripts run.
             compiler = directory / "node_modules/typescript/bin/tsc"
             if not compiler.is_file():

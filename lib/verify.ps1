@@ -82,7 +82,7 @@ if (Test-Path -LiteralPath $man) {
 
 # 3 - plugin transpile and behavior
 Write-Step "forge tests"
-$node = Get-Command node -ErrorAction SilentlyContinue
+$node = Find-Runtime 'node'
 if ($node) {
     Push-Location $kit
     & $node.Source (Join-Path $kit "tests\run_forge_tests.cjs")
@@ -95,7 +95,7 @@ if ($node) {
 
 # 4 - mcp doctor
 Write-Step "mcp doctor"
-$py = Get-Command python -ErrorAction SilentlyContinue
+$py = Find-Runtime 'python'
 if ($py) {
     & $py.Source (Join-Path $kit "tools\mcp_doctor.py")
     if ($LASTEXITCODE -ne 0) { Fail-One "mcp doctor reported a dead server" }

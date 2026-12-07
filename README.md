@@ -65,6 +65,8 @@ Unzip, run one file, type `/active` — the bench answers.
 
 ## Download
 
+**Guide Video:** https://www.youtube.com/watch?v=hsg_XBuEh34
+
 Grab **MAHI-KIT.zip** from the **[latest release](https://github.com/anonbreak/MAHI-KIT/releases/latest)**.
 SHA-256 is beside the archive as `MAHI-KIT.zip.sha256`.
 

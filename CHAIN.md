@@ -69,8 +69,8 @@ forge/
   plugins/mahi-forge/   engine.ts  index.ts  identity.json  stems.json  package.json
 lib/           mahi-common.ps1  install.ps1  uninstall.ps1  verify.ps1
 mcp/           catalog.json  mcp.servers.json
-tools/         mcp_doctor.py
-tests/         run_forge_tests.cjs  test_forge_active.cjs
+tools/         mcp_doctor.py  mcp_start.py  mcp_pack.py
+tests/         run_forge_tests.cjs  test_forge_active.cjs  artifact-lifecycle.ps1
 mahi-packed-files/   install.bat  uninstall.bat  verify.bat
 ```
 

@@ -7,24 +7,17 @@
 . "$PSScriptRoot\mahi-common.ps1"
 
 function Test-Python {
-    $c = Get-Command python -ErrorAction SilentlyContinue
-    if ($c) {
-        # the Windows Store python alias answers Get-Command then dies; probe for real output
-        $out = & $c.Source -c "import sys; print('%d.%d' % sys.version_info[:2])" 2>$null
-        if ($out -and [version]([string]$out) -ge [version]'3.11') { return $true }
-    }
-    return $false
+    return [bool](Find-Runtime python)
 }
 
 function Test-Node {
-    $c = Get-Command node -ErrorAction SilentlyContinue
-    if (-not $c) { return $false }
-    $out = & $c.Source -v 2>$null
-    return [bool]($out -match '^v\d+')
+    return [bool](Find-Runtime node)
 }
 
 function Add-MachinePath {
-    # Machine PATH may not contain the fresh install yet; patch the process PATH.
+    # Machine PATH may not contain the fresh install yet; patch the process PATH. The
+    # registry merge in mahi-common covers every other install location, this is the
+    # explicit fast path for the two vendors the kit itself drives.
     foreach ($p in @("$env:ProgramFiles\Python313", "$env:ProgramFiles\Python312", "$env:ProgramFiles\Python311",
                      "$env:LOCALAPPDATA\Programs\Python", "$env:ProgramFiles\nodejs")) {
         if ((Test-Path -LiteralPath $p) -and ($env:Path -notlike ("*" + $p + "*"))) {
@@ -34,6 +27,9 @@ function Add-MachinePath {
     Get-ChildItem -Path "$env:LOCALAPPDATA\Programs\Python" -Directory -ErrorAction SilentlyContinue | ForEach-Object {
         if ($env:Path -notlike ("*" + $_.FullName + "*")) { $env:Path = $_.FullName + ';' + $env:Path }
     }
+    # Then read both PATH scopes out of the registry so winget/Chocolatey/scoop/nvm paths
+    # land too, and the rest of this process can invoke the new runtime without a restart.
+    $null = Update-SessionPath
 }
 
 function Install-RuntimeWinget([string]$Id, [string]$Name) {
@@ -54,9 +50,9 @@ function Install-PythonMsi {
     Write-Step "downloading python 3.12 from python.org"
     try {
         Invoke-WebRequest -Uri $url -OutFile $tmp -UseBasicParsing | Out-Null
-        Start-Process -FilePath $tmp -ArgumentList '/quiet','InstallAllUsers=0','PrependPath=1','Include_test=0' -Wait
+        $process = Start-Process -FilePath $tmp -ArgumentList '/quiet','InstallAllUsers=0','PrependPath=1','Include_test=0' -Wait -PassThru
         Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
-        return $true
+        return ($process.ExitCode -eq 0 -or $process.ExitCode -eq 3010)
     } catch {
         Write-Warn2 ("python download failed: " + $_.Exception.Message)
         return $false
@@ -69,15 +65,16 @@ function Install-NodeMsi {
     Write-Step "downloading Node.js 22 LTS from nodejs.org"
     try {
         Invoke-WebRequest -Uri $url -OutFile $tmp -UseBasicParsing | Out-Null
-        Start-Process -FilePath 'msiexec.exe' -ArgumentList '/i','"' + $tmp + '"','/qn','/norestart' -Wait
+        $process = Start-Process -FilePath 'msiexec.exe' -ArgumentList @('/i', ('"' + $tmp + '"'), '/qn', '/norestart') -Wait -PassThru
         Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
-        return $true
+        return ($process.ExitCode -eq 0 -or $process.ExitCode -eq 3010)
     } catch {
         Write-Warn2 ("node download failed: " + $_.Exception.Message)
         return $false
     }
 }
 
+function Ensure-Runtimes {
 Write-Step "runtime check (python + node)"
 
 if (Test-Python) {
@@ -100,4 +97,8 @@ if (Test-Node) {
     if (Test-Node) { Write-Ok "node installed" } else { Write-Warn2 "node still missing - kit installs anyway, plugin transpile and server builds will skip" }
 }
 
-exit 0
+return ((Test-Python) -and (Test-Node))
+}
+
+if (Ensure-Runtimes) { exit 0 }
+exit 1

@@ -17,8 +17,9 @@ py_ok() {
 }
 
 node_ok() {
-    have node || return 1
-    node -v 2>/dev/null | grep -q '^v' || return 1
+    # find_node, not bare `have node`: the resolver makes a second attempt after
+    # refreshing PATH, so a nodejs.org install made during this shell is visible here.
+    find_node >/dev/null 2>&1 || return 1
     return 0
 }
 
@@ -64,6 +65,9 @@ if py_ok; then
     say_ok "python present"
 else
     say_warn "python not found - installing automatically"
+    # Package managers write to system locations this shell's PATH was snapshotted
+    # before; refresh once so the recheck below sees the new interpreter.
+    refresh_runtime_path
     if install_python && py_ok; then
         say_ok "python installed"
     else
@@ -75,6 +79,7 @@ if node_ok; then
     say_ok "node present"
 else
     say_warn "node not found - installing automatically"
+    refresh_runtime_path
     if install_node && node_ok; then
         say_ok "node installed"
     else

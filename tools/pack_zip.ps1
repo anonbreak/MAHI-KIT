@@ -8,8 +8,9 @@
 #     uninstall.bat        windows uninstall
 #     uninstall.sh         posix uninstall
 #
-# Excluded: .git, .venv (bakes absolute paths), __pycache__, .cache, .runs, dist (the previous
-# archive, which would nest itself inside this one), *.log, *.pyc, and every node_modules tree.
+# Excluded: .git, .venv (bakes absolute paths), __pycache__, .cache, .runs, .installer-runs
+# (test fixtures), dist (the previous archive, which would nest itself inside this one), *.log,
+# *.pyc, and every node_modules tree.
 # Built build/ trees are KEPT so the servers run before anything is reinstalled. lib\bootstrap.ps1
 # (called from install.ps1) runs tools/mcp_pack.py prepare, which does npm ci + tsc and restores
 # all three trees.
@@ -64,8 +65,31 @@ if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -For
 New-Item -ItemType Directory -Force -Path $stage | Out-Null
 
 Write-Host "staging $kit"
-robocopy $kit $stage /E /XD .git .venv __pycache__ .cache .runs dist node_modules /XF *.log *.pyc /NFL /NDL /NJH /NJS /NP | Out-Null
+# Only the kit's own release-output dir is excluded. A bare 'dist' would also drop
+# mcp\servers\hacktricks\dist\index.js, the built entrypoint catalog.json points at.
+robocopy $kit $stage /E /XD .git .venv __pycache__ .cache .runs .installer-runs "$kit\dist" node_modules /XF *.log *.pyc /NFL /NDL /NJH /NJS /NP | Out-Null
 if ($LASTEXITCODE -gt 7) { throw "robocopy failed: $LASTEXITCODE" }
+
+# Stage integrity: built entries ship when the source tree has them. From a clean
+# clone they are absent by design and bootstrap rebuilds them; but if the source
+# carries an entry and staging drops it, the installed kit breaks with no rebuild
+# path — that is the bug this catches.
+$missing = @()
+foreach ($required in @(
+    'mcp\servers\hacktricks\dist\index.js',
+    'mcp\servers\pentesting-cyber-mcp\servers\nmap\build\index.js',
+    'mcp\servers\pentesting-cyber-mcp\servers\semgrep\build\index.js'
+)) {
+    if ((Test-Path -LiteralPath (Join-Path $kit $required)) -and -not (Test-Path -LiteralPath (Join-Path $stage $required))) {
+        $missing += $required
+    }
+}
+if ($missing) { throw ("staging dropped built entries: " + ($missing -join ', ')) }
+foreach ($required in @('mcp\servers\hacktricks\dist\index.js')) {
+    if (-not (Test-Path -LiteralPath (Join-Path $stage $required))) {
+        Write-Host "note: $required not in stage - not built in source; bootstrap will rebuild on install"
+    }
+}
 
 $files = (Get-ChildItem -LiteralPath $stage -Recurse -File -Force | Measure-Object).Count
 $mb = [math]::Round(((Get-ChildItem -LiteralPath $stage -Recurse -File -Force | Measure-Object Length -Sum).Sum / 1MB), 1)
@@ -91,7 +115,7 @@ title MAHI-KIT install
 set "SRC=%~dp0src"
 if not exist "%SRC%\lib\install.ps1" (
     echo src\lib\install.ps1 not found next to this file.
-    pause
+    if not "%MAHI_NO_PAUSE%"=="1" pause
     exit /b 1
 )
 
@@ -100,7 +124,7 @@ set "RC=%ERRORLEVEL%"
 
 echo.
 if "%RC%"=="0" (echo install: OK) else (echo install: FAILED %RC%)
-pause
+if not "%MAHI_NO_PAUSE%"=="1" pause
 exit /b %RC%
 '@
 $installBat = $installBat.Replace('{{POL}}', $policy)
@@ -113,7 +137,7 @@ title MAHI-KIT uninstall
 set "SRC=%~dp0src"
 if not exist "%SRC%\lib\uninstall.ps1" (
     echo src\lib\uninstall.ps1 not found next to this file.
-    pause
+    if not "%MAHI_NO_PAUSE%"=="1" pause
     exit /b 1
 )
 
@@ -122,7 +146,7 @@ set "RC=%ERRORLEVEL%"
 
 echo.
 if "%RC%"=="0" (echo uninstall: OK) else (echo uninstall: FAILED %RC%)
-pause
+if not "%MAHI_NO_PAUSE%"=="1" pause
 exit /b %RC%
 '@
 $uninstallBat = $uninstallBat.Replace('{{POL}}', $policy)
@@ -135,7 +159,7 @@ title MAHI-KIT trust the installer certificate
 set "CER=%~dp0MAHI-KIT.cer"
 if not exist "%CER%" (
     echo MAHI-KIT.cer not found next to this file.
-    pause
+    if not "%MAHI_NO_PAUSE%"=="1" pause
     exit /b 1
 )
 
@@ -148,7 +172,7 @@ set "RC=%ERRORLEVEL%"
 
 echo.
 if "%RC%"=="0" (echo trust: OK  -  now run install.bat) else (echo trust: FAILED %RC%)
-pause
+if not "%MAHI_NO_PAUSE%"=="1" pause
 exit /b %RC%
 '@
 
@@ -204,7 +228,19 @@ undo record. Uninstall with uninstall.bat or sh uninstall.sh; it removes exactly
 put there and restores whatever it replaced.
 
 Needs: OpenCode v2.4 or newer, Node.js, Python 3.11+, and internet on first run so npm and
-pip can fetch the server dependencies. No admin rights.
+pip can fetch the server dependencies. No admin rights. If either runtime is missing, the
+installer puts it there itself (winget, python.org / nodejs.org, or the package manager).
+
+Automation: set MAHI_NO_PAUSE=1 before running install.bat or uninstall.bat so the launcher
+returns instead of waiting on a keypress. Nothing else changes.
+
+After the install, the MCP backends start themselves:
+
+  cd src
+  python tools\mcp_start.py        (linux/mac: python3 tools/mcp_start.py)
+
+That builds any missing dependencies, launches Ghidra or IDA when the host app is installed,
+and prints one status line per server. It needs a human only where it says so.
 
 When it finishes, open OpenCode and type /active - the bench answers.
 
@@ -412,7 +448,7 @@ if ($Lean) {
             if (Test-Path -LiteralPath (Join-Path $d.FullName 'SKILL.md')) { $keptSkills++ }
         }
     }
-    $variant = 'MAHI-KIT lean build' + "`n`n" +
+    $variant = 'variant: lean' + "`n`n" + 'MAHI-KIT lean build' + "`n`n" +
         'This archive installs the bench with ' + $keptSkills + ' skills. ' + $skills.Count + ' playbooks that quote' + "`n" +
         'payload literals were left out, so the kit needs no companion file and no passphrase at install' + "`n" +
         'time and content-signature scanners find no attack text to match. The excluded names are in the' + "`n" +
@@ -430,6 +466,47 @@ if ($Lean) {
             Write-Host ('lean: removed stale companion ' + (Split-Path -Leaf $stale))
         }
     }
+}
+
+# --- variant marker for every other build ------------------------------------
+# The installer reads the first line of BUILD-VARIANT.txt to decide whether this kit is
+# *supposed* to have a companion archive. Without it, a full build - which withholds
+# nothing - hits the generic "no payload archive" warning and the receiver thinks the kit
+# arrived pruned. Lean writes its own marker above, so this only fills in the other three.
+if (-not (Test-Path -LiteralPath (Join-Path $stage 'BUILD-VARIANT.txt'))) {
+    if ($Cipher) {
+        $vtoken = 'cipher'
+        $vtext = @(
+            'MAHI-KIT cipher build',
+            '',
+            'The example text lives in the companion MAHI-KIT-PAYLOADS.zip, sealed as one',
+            'MAHIPAY1 blob (AES-256-CBC + HMAC-SHA256). Install asks for the passphrase, or',
+            'takes MAHI_PAYLOAD_KEY, and verifies every restored file against its SHA-256.',
+            'Nothing in the companion is readable until it is opened.')
+    } elseif ($Split) {
+        $vtoken = 'split'
+        $vtext = @(
+            'MAHI-KIT split build',
+            '',
+            'This installer holds the full Windows/posix launcher set and all five MCP servers;',
+            'the example text sits in the companion MAHI-KIT-PAYLOADS.zip. Extract that beside',
+            'the kit (or set MAHI_PAYLOAD_ZIP) and run install again to restore every file,',
+            'hash-verified against _payload-manifest.json inside the companion.')
+    } else {
+        $vtoken = 'full'
+        $vtext = @(
+            'MAHI-KIT full build',
+            '',
+            'Nothing is withheld from this archive and there is no companion file, no passphrase',
+            'and no MAHI_PAYLOAD_ZIP to set. Every skill, payload table and wordlist fragment is',
+            'already in place under src\forge. If the installer reports a missing payload archive',
+            'for this build, that report is wrong - the corpus is complete as shipped.')
+    }
+    Write-Lf (Join-Path $stage 'BUILD-VARIANT.txt') (($vtext -join "`n") + "`n")
+    # The machine line goes first so the parser never has to read the prose.
+    $bv = Join-Path $stage 'BUILD-VARIANT.txt'
+    Write-Lf $bv ('variant: ' + $vtoken + "`n`n" + [IO.File]::ReadAllText($bv).TrimStart())
+    Write-Host ('marker: BUILD-VARIANT.txt = ' + $vtoken)
 }
 
 # --- signed build: cut the cert and stamp every staged PowerShell file ----------

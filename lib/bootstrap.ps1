@@ -18,11 +18,10 @@ if (-not (Test-Path -LiteralPath $packer)) {
     exit 1
 }
 
-$py = Get-Command python -ErrorAction SilentlyContinue
-if (-not $py) { $py = Get-Command python3 -ErrorAction SilentlyContinue }
+$py = Find-Runtime 'python'
 if (-not $py) {
-    Write-Bad "python off PATH; cannot restore the mcp runtimes"
-    Write-Warn2 ("re-run once python is available: python """ + $packer + """ prepare")
+    Write-Bad "no working python found (Store alias excluded); cannot restore the mcp runtimes"
+    Write-Warn2 ("install python then re-run: python """ + $packer + """ prepare")
     exit 1
 }
 
@@ -35,13 +34,15 @@ if ($rc -ne 0) {
 }
 
 Write-Step "doctor"
+$doctorRc = 0
 if (Test-Path -LiteralPath $doctor) {
     $doctorRc = Invoke-Quiet $py.Source @($doctor)
-    if ($doctorRc -ne 0) { Write-Warn2 "doctor reports a blocked server; see the lines above" }
+    if ($doctorRc -ne 0) { Write-Warn2 "doctor reports a dead server; see the lines above" }
 } else {
     Write-Warn2 "tools\mcp_doctor.py missing"
 }
 
 if ($rc -ne 0) { exit $rc }
+if ($doctorRc -ne 0) { exit $doctorRc }
 Write-Ok "bootstrap complete"
 exit 0

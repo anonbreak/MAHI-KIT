@@ -51,6 +51,12 @@ Write-Step "runtime ensure (python + node)"
 $ensure = Join-Path $kit "lib\ensure-runtimes.ps1"
 if (Test-Path -LiteralPath $ensure) {
     Invoke-Quiet "powershell" @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $ensure) | Out-Null
+    # ensure-runtimes may have installed python/node and written the machine PATH.
+    # The child cannot patch our process, so re-read both PATH hives here; every
+    # later step (bootstrap child, fragment, verify child) inherits the merge.
+    $mp = [Environment]::GetEnvironmentVariable("Path", "Machine")
+    $up = [Environment]::GetEnvironmentVariable("Path", "User")
+    if ($mp -or $up) { $env:Path = (@($mp, $up) | Where-Object { $_ }) -join ';' }
 } else {
     Write-Warn2 "lib\ensure-runtimes.ps1 missing - skipping runtime check"
 }
@@ -69,7 +75,7 @@ if (Test-Path -LiteralPath $bootstrap) {
 # MCP config fragment. Never merged into opencode.json by force - written beside it.
 Write-Step "mcp config fragment"
 $frag = Join-Path $home_ "mcp.mahi.json"
-$py = Get-Command python -ErrorAction SilentlyContinue
+$py = Find-Runtime 'python'
 if ($py) {
     Invoke-Quiet $py.Source @((Join-Path $kit "tools\mcp_doctor.py"), "--emit-config", "--out", $frag) | Out-Null
     if (Test-Path -LiteralPath $frag) {

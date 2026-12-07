@@ -26,7 +26,7 @@ if [ -z "$pyname" ]; then
 fi
 
 say_step "prepare (venv + node_modules + tsc)"
-"$pyname" "$packer" prepare --server all
+run_python "$pyname" "$packer" prepare --server all
 rc=$?
 if [ $rc -ne 0 ]; then
     say_bad "prepare failed (rc=$rc)"
@@ -35,13 +35,16 @@ else
 fi
 
 say_step "doctor"
+doctrc=0
 if [ -f "$doctor" ]; then
-    "$pyname" "$doctor"
-    [ $? -eq 0 ] || say_warn "doctor reports a blocked server; see the lines above"
+    run_python "$pyname" "$doctor"
+    doctrc=$?
+    [ "$doctrc" -eq 0 ] || say_warn "doctor reports a dead server; see the lines above"
 else
     say_warn "tools/mcp_doctor.py missing"
 fi
 
-if [ $rc -ne 0 ]; then exit $rc; fi
+if [ "$rc" -ne 0 ]; then exit "$rc"; fi
+if [ "$doctrc" -ne 0 ]; then exit "$doctrc"; fi
 say_ok "bootstrap complete"
 exit 0

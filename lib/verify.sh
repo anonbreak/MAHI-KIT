@@ -130,7 +130,7 @@ fi
 say_step "mcp doctor"
 pyname=$(find_python)
 if [ -n "$pyname" ]; then
-    "$pyname" "$kit/tools/mcp_doctor.py"
+    run_python "$pyname" "$kit/tools/mcp_doctor.py"
     if [ $? -ne 0 ]; then fail_one "mcp doctor reported a dead server"; fi
 else
     say_warn "python not on PATH - mcp doctor skipped"

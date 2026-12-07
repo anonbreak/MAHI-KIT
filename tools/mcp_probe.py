@@ -15,23 +15,37 @@ PROTOCOL_VERSION = "2024-11-05"
 CLIENT_INFO = {"name": "mahi-mcp-probe", "version": "1"}
 MAX_LINES = 5000
 MAX_REPORTED = 25
+MAX_OUTPUT = 2 * 1024 * 1024  # Character budget for one handshake.
 _EOF = object()
+_LIMIT = object()
 
 
 def _drain(stream, sink):
     """Pump a pipe so a chatty child cannot block on a full buffer."""
     try:
-        for line in stream:
+        while True:
+            line = stream.readline(4096)
+            if not line:
+                break
             if sink is not None:
-                sink.append(line)
+                sink.append(line[:400])
     except (OSError, ValueError):
         pass
 
 
 def _reader(stream, out):
     try:
-        for line in stream:
+        remaining = MAX_OUTPUT
+        for _ in range(MAX_LINES):
+            line = stream.readline(remaining + 1)
+            if not line:
+                return
+            remaining -= len(line)
+            if remaining < 0:
+                out.put(_LIMIT)
+                return
             out.put(line)
+        out.put(_LIMIT)
     except (OSError, ValueError):
         pass
     finally:
@@ -56,6 +70,8 @@ class _Stream:
                 item = self.out.get(timeout=remaining)
             except queue.Empty:
                 return "timeout"
+            if item is _LIMIT:
+                raise ValueError("stdout output limit exceeded")
             if item is _EOF:
                 self.closed = True
                 return "eof"
@@ -91,7 +107,10 @@ def _await_response(stream, want_id, state):
             error = message["error"]
             state["errors"].append("server error: " + json.dumps(error)[:400])
             return None
-        return message.get("result")
+        result = message.get("result")
+        if not isinstance(result, dict):
+            raise ValueError("JSON-RPC result must be an object")
+        return result
     state["timed_out"] = True
     return None
 
@@ -111,6 +130,7 @@ def probe(argv, cwd, env, timeout=15):
     state = {}
     stderr_tail = deque(maxlen=MAX_LINES)
     child = None
+    stream = None
     try:
         try:
             child = subprocess.Popen(
@@ -166,11 +186,14 @@ def probe(argv, cwd, env, timeout=15):
                 report["returncode"] = child.poll()
             return _finish(child, report, stream, stderr_tail, state)
 
-        tools = [item.get("name") for item in listing.get("tools", []) if isinstance(item, dict)]
+        inventory = listing.get("tools")
+        if not isinstance(inventory, list):
+            raise ValueError("tools/list result must contain a tools array")
+        tools = [item.get("name") for item in inventory if isinstance(item, dict)]
         report["tools"] = [name for name in tools if isinstance(name, str)]
         report["tool_count"] = len(report["tools"])
         report["handshake"] = "complete"
-        report["ok"] = True
+        report["ok"] = report["tool_count"] > 0
         if report["tool_count"] == 0:
             report["errors"].append("Handshake succeeded but the server advertised zero tools")
     except (OSError, ValueError, subprocess.SubprocessError) as error:
@@ -179,22 +202,19 @@ def probe(argv, cwd, env, timeout=15):
 
 
 def _finish(child, report, stream, stderr_tail, state=None):
-    # Let the pumps finish so a fast-exiting child's stderr is not lost to a race.
-    for thread in (state or {}).get("threads", []):
-        thread.join(timeout=1.0)
+    # Close the input and reap the child before collecting shutdown diagnostics.
     if stream is not None:
         report["stdout_contamination"] = list(stream.contamination)
         report["stdout_is_clean"] = not report["stdout_contamination"]
     report["timed_out"] = bool(report.get("timed_out")) or bool(
         report["handshake"].startswith("timed out"))
-    report["stderr_tail"] = [line.strip()[:400] for line in list(stderr_tail)[-15:]]
     if child is not None and child.poll() is None:
         try:
             child.stdin.close()
         except OSError:
             pass
         try:
-            child.wait(timeout=2)
+            child.wait(timeout=0.3)
         except subprocess.TimeoutExpired:
             child.terminate()
             try:
@@ -202,6 +222,9 @@ def _finish(child, report, stream, stderr_tail, state=None):
             except subprocess.TimeoutExpired:
                 child.kill()
                 child.wait(timeout=3)
+    for thread in (state or {}).get("threads", []):
+        thread.join(timeout=1.0)
+    report["stderr_tail"] = [line.strip()[:400] for line in list(stderr_tail)[-15:]]
     report["child_alive"] = child is not None and child.poll() is None
     if child is not None:
         # Pumps have joined, so the pipes can close without racing a reader.
