@@ -31,6 +31,16 @@ MAHI_SKILL_COUNT=0
 install_skills "$kit" "$home_/skills" "$bak" || ok=1
 if [ "${MAHI_SKILL_COUNT:-0}" -lt 1 ]; then ok=1; fi
 
+# Runtimes first: if python or node is missing, install it now so the bootstrap
+# below has what it needs. Warn-never-fail - a still-missing runtime just skips steps.
+say_step "runtime ensure (python + node)"
+ensure="$kit/lib/ensure-runtimes.sh"
+if [ -f "$ensure" ]; then
+    bash "$ensure" || true
+else
+    say_warn "lib/ensure-runtimes.sh missing - skipping runtime check"
+fi
+
 # Runtime the zip does not carry: per-server venvs and node_modules. Skipped when the
 # tree is already built, so a full kit install pays nothing extra.
 say_step "bootstrap (python venvs + node_modules)"

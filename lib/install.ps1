@@ -45,6 +45,16 @@ $ok = (Install-Tree -Source (Join-Path $kit "forge\plugins\mahi-forge") -Target 
 $skillCount = Install-Skills -Kit $kit -Target (Join-Path $home_ "skills") -BackupRoot $bak
 if ($skillCount -lt 1) { $ok = $false }
 
+# Runtimes first: if python or node is missing, install it now so the bootstrap
+# below has what it needs. Warn-never-fail - a still-missing runtime just skips steps.
+Write-Step "runtime ensure (python + node)"
+$ensure = Join-Path $kit "lib\ensure-runtimes.ps1"
+if (Test-Path -LiteralPath $ensure) {
+    Invoke-Quiet "powershell" @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $ensure) | Out-Null
+} else {
+    Write-Warn2 "lib\ensure-runtimes.ps1 missing - skipping runtime check"
+}
+
 # Runtime the zip does not carry: the shared venv, node_modules, compiled entries.
 # Idempotent - a tree that is already built costs one npm ci re-run, no more.
 Write-Step "bootstrap (python venv + node_modules + tsc)"
