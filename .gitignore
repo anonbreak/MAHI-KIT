@@ -1,9 +1,14 @@
+dist/
+mcp/servers/**/build/
+mcp/servers/**/dist/
+*.egg-info/
+.pytest_cache/
+Semgrep.egg-info/
 node_modules/
 .venv/
 __pycache__/
 .cache/
 .runs/
-dist/*.tmp
 *.log
 *.pyc
 Thumbs.db
