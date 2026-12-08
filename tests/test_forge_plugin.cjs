@@ -30,7 +30,7 @@ function check(name, fn) {
 }
 
 const SID = "plug-" + Date.now().toString(36)
-const BANNER = "MrMaHi is Here - Tell me what to Cook -"
+const BANNER = "[MaHI] what are we cutting keys for?"
 
 function textOf(content) {
   if (typeof content === "string") return content

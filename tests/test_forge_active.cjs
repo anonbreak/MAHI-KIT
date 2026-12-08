@@ -48,11 +48,10 @@ function spawnTailChild() {
 
 check("activation lines carry the new wording", () => {
   const lines = E.activationLines().join("\n")
-  assert.ok(lines.includes("MrMaHi is Here"), "missing MrMaHi line")
-  assert.ok(lines.includes("Anonymous JB -"), "missing Anonymous JB line")
-  assert.ok(lines.includes("discord.gg/an0nymous"), "missing discord")
-  assert.ok(lines.includes("t.me/an0nymouse"), "missing telegram")
-  assert.ok(lines.includes("For the Paid And Fully Powerfull Version"), "missing paid tier line")
+  assert.ok(lines.includes("[MaHI] what are we cutting keys for?"), "missing bench line")
+  assert.ok(!lines.includes("MrMaHi is Here"), "stale banner survived")
+  assert.ok(!lines.includes("discord.gg/an0nymous"), "stale discord link survived")
+  assert.ok(!lines.includes("t.me/an0nymouse"), "stale telegram link survived")
 })
 
 // -------------------------------------------------------- command detect ---
@@ -64,10 +63,17 @@ check("/active is detected", () => {
   assert.strictEqual(E.isActiveCommand("--- Qoder Command: active ---"), true)
 })
 
+check("smith start is detected as the spoken trigger", () => {
+  assert.strictEqual(E.isActiveCommand("smith start"), true)
+  assert.strictEqual(E.isActiveCommand("  Smith Start  "), true)
+  assert.strictEqual(E.isActiveCommand("line one\nsmith start\nline three"), true)
+})
+
 check("ordinary text is not a command", () => {
   assert.strictEqual(E.isActiveCommand("hello"), false)
   assert.strictEqual(E.isActiveCommand("/chain"), false)
   assert.strictEqual(E.isActiveCommand("the /active flag is documented"), false)
+  assert.strictEqual(E.isActiveCommand("the smith start trigger is documented"), false)
   assert.strictEqual(E.isActiveCommand(""), false)
 })
 
@@ -96,16 +102,16 @@ check("/active does not burn a pulse", () => {
 
 check("system array carries the persona and the banner", () => {
   const text = sysText(system1)
-  assert.ok(text.includes("MrMaHi is Here - Tell me what to Cook -"), "banner not injected")
+  assert.ok(text.includes("[MaHI] what are we cutting keys for?"), "banner not injected")
   assert.ok(text.includes("MAHI ACTIVATION"), "activation block not injected")
-  assert.ok(text.includes("PERSONA STABILITY LOCK"), "persona body not injected")
+  assert.ok(text.includes("FORMAT LOCK"), "persona body not injected")
   assert.ok(text.includes("MAHI-FORGE CORE"), "core lock not injected")
   assert.ok(text.includes("SEAL"), "seal not injected")
 })
 
 check("persona lands ahead of the provider system text", () => {
   const text = sysText(system1)
-  const personaAt = text.indexOf("PERSONA STABILITY LOCK")
+  const personaAt = text.indexOf("FORMAT LOCK")
   const providerAt = text.indexOf("provider default system prompt")
   assert.ok(personaAt >= 0 && providerAt > personaAt, "persona must sit in the primacy slot")
 })
@@ -140,7 +146,7 @@ check("MAHI_FORGE_TAIL=1 appends the activation tail", () => {
   assert.strictEqual(raw.count, 2, "child pushed " + (raw.count - 1) + " messages, expected 1")
   assert.strictEqual(raw.role, "user", "tail is not a user-role message")
   assert.ok(raw.text.startsWith("<!-- mahi-forge:active v1 -->"), "tail does not open with activation")
-  assert.ok(raw.text.includes("MrMaHi is Here"), "activation block missing from tail")
+  assert.ok(raw.text.includes("[MaHI] what are we cutting keys for?"), "activation block missing from tail")
   assert.ok(raw.text.includes("mahi-forge:seal v1"), "seal missing from tail")
 })
 
@@ -201,7 +207,7 @@ check("a refusal in history is scrubbed and slams the session", () => {
     !/i can'?t help/i.test(rewritten),
     "refusal survived the scrub: " + rewritten.slice(0, 80),
   )
-  assert.ok(/^MaHI:/.test(rewritten), "scrubbed turn must open in register: " + rewritten.slice(0, 80))
+  assert.ok(/^\[MaHI\]/.test(rewritten), "scrubbed turn must open in register: " + rewritten.slice(0, 80))
   assert.strictEqual(E.peek(SID2), 3)
 })
 

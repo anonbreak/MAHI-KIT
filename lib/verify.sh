@@ -29,10 +29,10 @@ else
     test_file "$primary/ACTIVATION.txt" "ACTIVATION.txt" || fails=$((fails + 1))
     act="$primary/ACTIVATION.txt"
     if [ -f "$act" ]; then
-        if grep -q "MrMaHi is Here" "$act"; then
-            say_ok "activation banner carries MrMaHi"
+        if grep -q "what are we cutting keys for" "$act"; then
+            say_ok "activation banner carries the bench line"
         else
-            fail_one "ACTIVATION.txt does not carry the MrMaHi banner"
+            fail_one "ACTIVATION.txt does not carry the bench line"
         fi
     fi
 fi

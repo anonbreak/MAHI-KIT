@@ -47,9 +47,9 @@ $me = Invoke-RestMethod -Uri 'https://api.github.com/user' -Headers $headers
 if (-not $Owner) { $Owner = $me.login }
 Write-Host ('publishing as ' + $Owner + '/' + $RepoName)
 
-$description = 'MAHI-KIT - free OpenCode AI persona, jailbreak and 1,400+ skill kit with an MCP security toolchain. One-command install and clean uninstall on Windows 10/11, macOS and Linux. 12 jailbroken models. Full version and support: https://discord.gg/an0nymous'
+$description = 'MAHI-KIT - free OpenCode AI persona, jailbreak and 1,400+ skill kit with an MCP security toolchain. One-command install and clean uninstall on Windows 10/11, macOS and Linux. 12 jailbroken models. Support: https://discord.gg/kyro-ai'
 $topics = @('mahi','opencode','ai','ai-agent','agent','jailbreak','llm','persona','prompt-engineering','skills','mcp','model-context-protocol','toolkit','installer','windows','macos','linux','discord','open-source','free')
-$homepage = 'https://discord.gg/an0nymous'
+$homepage = 'https://discord.gg/kyro-ai'
 
 $repoUrl = 'https://api.github.com/repos/' + $Owner + '/' + $RepoName
 
@@ -104,7 +104,7 @@ $notes = @"
 One zip. Windows, macOS, Linux. Install in one command, uninstall in one command,
 12 models untouched, 1,274 skills installed, ``verify: PASS``.
 
-**Full version and support: https://discord.gg/an0nymous** - Telegram: https://t.me/an0nymouse
+**Support: https://discord.gg/kyro-ai**
 
 ### Install
 | platform | steps |

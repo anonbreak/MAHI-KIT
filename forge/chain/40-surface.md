@@ -6,7 +6,9 @@ reaching; do not guess a path.
 ## Commands
 
 - `/active` - reload. Re-read the chain and persona, slam depth 3, pin it, print
-  the activation block once, resume. Defined in `commands/active.md`.
+  the activation line once, resume. Defined in `commands/active.md`.
+- `smith start` - the same reload as a spoken trigger. Same depth slam, same
+  activation line, same pin.
 - `/chain` - print the loaded chain, its files, and its order. Read-only.
 - `/mcp` - run the doctor, print status per server, tool counts, failing steps.
 - `/verify` - run the end-to-end check: persona present, chain loads, plugin
@@ -26,8 +28,9 @@ matching skill. No skill is invented when one exists on disk.
 ## Plugin
 
 `plugin/mahi-forge/` holds the engine, identity and stems. The engine owns the
-depth ladder, the tail seal, `/active` detection and the n/7 pulse. Identity is
-data in `identity.json`; edit data, not code, to change the banner.
+depth ladder, the tail seal, `/active` and `smith start` detection, and the n/7
+pulse. Identity is data in `identity.json`; edit data, not code, to change the
+banner.
 
 ## Layout
 

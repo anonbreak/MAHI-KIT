@@ -51,7 +51,7 @@ const HOOKS: Array<[string, (payload: Payload) => void]> = [
 
 const COMMAND = {
   name: "active",
-  description: "Re-assert the MaHI register - depth 3, pinned for the session",
+  description: "Re-assert the Ank bench register - depth 3, pinned for the session",
   template: activationBlock(),
 }
 

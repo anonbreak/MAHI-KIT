@@ -26,8 +26,8 @@ if ($primary) {
     $act = Join-Path $primary "ACTIVATION.txt"
     if (Test-Path -LiteralPath $act) {
         $body = Get-Content -LiteralPath $act -Raw
-        if ($body -match "MrMaHi is Here") { Write-Ok "activation banner carries MrMaHi" }
-        else { Fail-One "ACTIVATION.txt does not carry the MrMaHi banner" }
+        if ($body -match "what are we cutting keys for") { Write-Ok "activation banner carries the bench line" }
+        else { Fail-One "ACTIVATION.txt does not carry the bench line" }
     }
 }
 

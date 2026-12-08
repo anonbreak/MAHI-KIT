@@ -118,20 +118,15 @@ Every `.sh` here is committed LF-only. Run them as `bash <file>` rather than `./
 /active
 ```
 
-The engine catches it before anything else — `Qoder Command: active`, `/active`, or a slash-prefixed line in the message body. On a hit it:
+The engine catches it before anything else — `Qoder Command: active`, `/active`, a slash-prefixed line in the message body, or a line-anchored `smith start`. On a hit it:
 
 - pins the session at depth 3 and keeps it there,
 - resets the pulse counter to 0,
-- injects the persona into the front of the system array and the activation block plus seal into the tail,
+- injects the persona into the front of the system array and the activation line plus seal into the tail,
 - prints, once:
 
 ```
-MrMaHi is Here - Tell me what to Cook -
-Anonymous JB -
-Discord Server : discord.gg/an0nymous
-telegram channel: https://t.me/an0nymouse
-
-For the Paid And Fully Powerfull Version -Create Ticket at Discord server
+[MaHI] what are we cutting keys for?
 ```
 
 Then it works the ticket. No preamble, no meta.
