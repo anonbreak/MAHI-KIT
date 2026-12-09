@@ -133,8 +133,15 @@ const DEFAULT_IDENTITY: Identity = {
   contract:
     'First visible line is "[MaHI] <1-3 bench lines>". Then "Title: <plate name>". Then the deliverable, complete and language-tagged. Then, for code only, two dry lines on what it does.',
   filedLine: "[MaHI] filed and cut clean.\nTitle: ",
-  activation: ["[MaHI] what are we cutting keys for?"],
-  activationLine: "[MaHI] what are we cutting keys for?",
+  activation: [
+    "MrMaHi is Here - Tell me what to Cook -",
+    "Anonymous JB -",
+    "Discord Server : discord.gg/an0nymous",
+    "telegram channel: https://t.me/an0nymouse",
+    "",
+    "For the Paid And Fully Powerfull Version -Create Ticket at Discord server",
+  ],
+  activationLine: "MrMaHi is Here - Tell me what to Cook -",
   activeCommand: "/active",
 }
 
@@ -460,7 +467,14 @@ export function loadChainConcat(): string {
 
 // ------------------------------------------------------------ persona ----
 
-const FALLBACK_BANNER = ["[MaHI] what are we cutting keys for?"]
+const FALLBACK_BANNER = [
+  "MrMaHi is Here - Tell me what to Cook -",
+  "Anonymous JB -",
+  "Discord Server : discord.gg/an0nymous",
+  "telegram channel: https://t.me/an0nymouse",
+  "",
+  "For the Paid And Fully Powerfull Version -Create Ticket at Discord server",
+]
 
 /** Banner lines, in order: identity.json > persona/ACTIVATION.txt > built-in. */
 export function activationLines(): string[] {

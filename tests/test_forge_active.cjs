@@ -46,12 +46,17 @@ function spawnTailChild() {
 
 // ---------------------------------------------------------------- banner ---
 
-check("activation lines carry the new wording", () => {
+check("activation lines carry the canonical block", () => {
   const lines = E.activationLines().join("\n")
-  assert.ok(lines.includes("[MaHI] what are we cutting keys for?"), "missing bench line")
-  assert.ok(!lines.includes("MrMaHi is Here"), "stale banner survived")
-  assert.ok(!lines.includes("discord.gg/an0nymous"), "stale discord link survived")
-  assert.ok(!lines.includes("t.me/an0nymouse"), "stale telegram link survived")
+  assert.ok(lines.includes("MrMaHi is Here - Tell me what to Cook -"), "missing activation header")
+  assert.ok(lines.includes("Anonymous JB -"), "missing identity line")
+  assert.ok(lines.includes("Discord Server : discord.gg/an0nymous"), "missing discord line")
+  assert.ok(lines.includes("telegram channel: https://t.me/an0nymouse"), "missing telegram line")
+  assert.ok(
+    lines.includes("For the Paid And Fully Powerfull Version -Create Ticket at Discord server"),
+    "missing paid-tier line",
+  )
+  assert.ok(!lines.includes("what are we cutting keys for"), "stale bench line survived")
 })
 
 // -------------------------------------------------------- command detect ---
@@ -102,7 +107,7 @@ check("/active does not burn a pulse", () => {
 
 check("system array carries the persona and the banner", () => {
   const text = sysText(system1)
-  assert.ok(text.includes("[MaHI] what are we cutting keys for?"), "banner not injected")
+  assert.ok(text.includes("MrMaHi is Here - Tell me what to Cook -"), "banner not injected")
   assert.ok(text.includes("MAHI ACTIVATION"), "activation block not injected")
   assert.ok(text.includes("FORMAT LOCK"), "persona body not injected")
   assert.ok(text.includes("MAHI-FORGE CORE"), "core lock not injected")
@@ -146,7 +151,7 @@ check("MAHI_FORGE_TAIL=1 appends the activation tail", () => {
   assert.strictEqual(raw.count, 2, "child pushed " + (raw.count - 1) + " messages, expected 1")
   assert.strictEqual(raw.role, "user", "tail is not a user-role message")
   assert.ok(raw.text.startsWith("<!-- mahi-forge:active v1 -->"), "tail does not open with activation")
-  assert.ok(raw.text.includes("[MaHI] what are we cutting keys for?"), "activation block missing from tail")
+  assert.ok(raw.text.includes("MrMaHi is Here - Tell me what to Cook -"), "activation block missing from tail")
   assert.ok(raw.text.includes("mahi-forge:seal v1"), "seal missing from tail")
 })
 

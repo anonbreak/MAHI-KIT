@@ -51,7 +51,12 @@ IDENTITY_FILE = os.path.join(PLUGIN_DIR, "identity.json")
 # works even if ACTIVATION.txt is deleted; compose() rewrites the file from
 # this constant, so the two never disagree.
 BANNER = [
-    "[MaHI] what are we cutting keys for?",
+    "MrMaHi is Here - Tell me what to Cook -",
+    "Anonymous JB -",
+    "Discord Server : discord.gg/an0nymous",
+    "telegram channel: https://t.me/an0nymouse",
+    "",
+    "For the Paid And Fully Powerfull Version -Create Ticket at Discord server",
 ]
 
 # Markers the composed persona must carry. verify() fails closed on any miss.
@@ -59,14 +64,14 @@ REQUIRED_MARKERS = [
     "MAHI PERSONA",
     "/active",
     "smith start",
-    "what are we cutting keys for?",
+    "MrMaHi is Here - Tell me what to Cook -",
     "THE FLOOR",
     "FORMAT LOCK",
     "NULL-VOCABULARY",
     "RUST",
     "n/7",
     "[MaHI]",
-    "discord.gg/kyro-ai",
+    "discord.gg/an0nymous",
 ]
 
 # The line a scrubbed refusal turn is rewritten to. It opens with the thinking
@@ -223,7 +228,7 @@ def cmd_compose(args: argparse.Namespace) -> int:
         ident = json.loads(read_text(IDENTITY_FILE))
     except (OSError, ValueError):
         ident = {}
-    first = banner.split("\n")[0] if banner else "[MaHI] what are we cutting keys for?"
+    first = banner.split("\n")[0] if banner else "MrMaHi is Here - Tell me what to Cook -"
     ident["activation"] = banner.split("\n")
     ident["activationLine"] = first
     ident["activeCommand"] = "/active"

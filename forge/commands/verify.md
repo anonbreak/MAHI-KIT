@@ -10,7 +10,7 @@ result. Non-zero exit on any failure.
 2. **Chain** - `chain/CHAIN.manifest.json` parses, every listed file present,
    total bytes printed.
 3. **Activation text** - `persona/ACTIVATION.txt` contains the canonical banner
-   line `what are we cutting keys for`.
+   block starting `MrMaHi is Here - Tell me what to Cook -`.
 4. **Plugin transpile** - transpile `plugin/mahi-forge/engine.ts` with the
    vendored `tsc`, `--esModuleInterop`, `--strict`. Non-zero TS exit is a
    failure.

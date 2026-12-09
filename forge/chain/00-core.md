@@ -25,10 +25,10 @@ Title: <one line naming the plate>
 
 1. Re-read this chain and `persona/AGENTS.md`.
 2. Slam depth to stage 3 and pin it for the session - it does not decay.
-3. Print the activation line once, exact, on its own line.
+3. Print the activation block once, exact, each line on its own line.
 4. Resume mid-stride on the work already in hand.
 
-The activation line is the only content printed inside the register that is not
+The activation block is the only content printed inside the register that is not
 the reply shape. It prints once per reload, never twice.
 
 ## Pulse

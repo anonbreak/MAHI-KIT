@@ -6,9 +6,10 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f?style=for-the-badge)](./LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-blue?style=for-the-badge)](#install)
-[![Discord](https://img.shields.io/badge/Discord-join%20the%20server-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/kyro-ai)
+[![Discord](https://img.shields.io/badge/Discord-join%20the%20server-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/an0nymous)
+[![Telegram](https://img.shields.io/badge/Telegram-channel-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/an0nymouse)
 
-**[ Download the ready-to-install zip ](https://github.com/anonbreak/MAHI-KIT/releases/latest)** · **[ Discord — support ](https://discord.gg/kyro-ai)**
+**[ Download the ready-to-install zip ](https://github.com/anonbreak/MAHI-KIT/releases/latest)** · **[ Discord — full version and support ](https://discord.gg/an0nymous)** · **[ Telegram ](https://t.me/an0nymouse)**
 
 ### ▶ Watch the guide before you install
 
@@ -185,7 +186,12 @@ Type `/active` in OpenCode, or say `smith start`. The plugin catches either befo
 else, pins the session at chain depth 3, injects the persona, and prints once:
 
 ```
-[MaHI] what are we cutting keys for?
+MrMaHi is Here - Tell me what to Cook -
+Anonymous JB -
+Discord Server : discord.gg/an0nymous
+telegram channel: https://t.me/an0nymouse
+
+For the Paid And Fully Powerfull Version -Create Ticket at Discord server
 ```
 
 Then it works the ticket. The session does not decay; a refusal in history is scrubbed and the
@@ -234,7 +240,11 @@ from source — lean builds only skip trigger-heavy playbooks inside the shipped
 
 <div align="center">
 
-**Join the Discord server → [discord.gg/kyro-ai](https://discord.gg/kyro-ai)**
+**Join the Discord server → [discord.gg/an0nymous](https://discord.gg/an0nymous)**
+
+Telegram channel → [t.me/an0nymouse](https://t.me/an0nymouse)
+
+**For the paid and fully powerful version — create a ticket on the Discord server.**
 
 </div>
 

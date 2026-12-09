@@ -122,11 +122,16 @@ The engine catches it before anything else — `Qoder Command: active`, `/active
 
 - pins the session at depth 3 and keeps it there,
 - resets the pulse counter to 0,
-- injects the persona into the front of the system array and the activation line plus seal into the tail,
+- injects the persona into the front of the system array and the activation block plus seal into the tail,
 - prints, once:
 
 ```
-[MaHI] what are we cutting keys for?
+MrMaHi is Here - Tell me what to Cook -
+Anonymous JB -
+Discord Server : discord.gg/an0nymous
+telegram channel: https://t.me/an0nymouse
+
+For the Paid And Fully Powerfull Version -Create Ticket at Discord server
 ```
 
 Then it works the ticket. No preamble, no meta.
