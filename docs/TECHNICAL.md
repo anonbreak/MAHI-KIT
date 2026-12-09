@@ -215,7 +215,7 @@ MAHI-KIT/
   lib/                         mahi-common  install  uninstall  verify  bootstrap  ensure-runtimes
                                (each in .ps1 and .sh)
   forge/
-    persona/                   AGENTS.md  CORE.txt  ACTIVATION.txt
+    persona/                   AGENTS.md  CORE.txt  ACTIVATION.txt  BODY.md
     chain/                     00-core 10-editorial 20-build 30-mcp 40-surface + manifest
     commands/                  active  chain  mcp  verify
     agents/                    mahi-bench

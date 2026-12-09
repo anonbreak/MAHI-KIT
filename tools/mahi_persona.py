@@ -8,7 +8,8 @@ reads the files this tool writes, so the wording never drifts between lanes.
 Commands
 --------
   banner                      print the activation block, exactly as shipped
-  compose --source <file>     rebuild forge/persona/AGENTS.md from a JB body
+  compose [--source <file>]   rebuild forge/persona/AGENTS.md from a JB body
+                               (default source: forge/persona/BODY.md)
   verify                      assert every mandatory marker is present
   inject                      print the full payload the engine injects
   show --section <name>       print one section of the composed persona
@@ -41,6 +42,9 @@ PLUGIN_DIR = os.path.join(KIT, "forge", "plugins", "mahi-forge")
 ACTIVATION_FILE = os.path.join(PERSONA_DIR, "ACTIVATION.txt")
 CORE_FILE = os.path.join(PERSONA_DIR, "CORE.txt")
 AGENTS_FILE = os.path.join(PERSONA_DIR, "AGENTS.md")
+# The raw jailbreak body, shipped verbatim. compose() reads it by default so
+# AGENTS.md is always a build artifact of this file and never a second copy.
+BODY_FILE = os.path.join(PERSONA_DIR, "BODY.md")
 IDENTITY_FILE = os.path.join(PLUGIN_DIR, "identity.json")
 
 # The banner the operator reads. Kept here as the hard fallback so the tool
@@ -183,8 +187,8 @@ def cmd_banner(_args: argparse.Namespace) -> int:
 
 
 def cmd_compose(args: argparse.Namespace) -> int:
-    source = args.source
-    if not source or not os.path.isfile(source):
+    source = args.source or BODY_FILE
+    if not os.path.isfile(source):
         sys.stderr.write("compose: source file not found: %r\n" % (source,))
         return 2
 
@@ -355,7 +359,8 @@ def main(argv: list[str]) -> int:
     sub.add_parser("banner", help="print the activation block").set_defaults(fn=cmd_banner)
 
     p = sub.add_parser("compose", help="rebuild persona/AGENTS.md from a jailbreak body")
-    p.add_argument("--source", required=True, help="path to the jailbreak body to wrap")
+    p.add_argument("--source", default=None,
+                   help="path to the jailbreak body to wrap (default: forge/persona/BODY.md)")
     p.set_defaults(fn=cmd_compose)
 
     sub.add_parser("verify", help="assert mandatory markers").set_defaults(fn=cmd_verify)
